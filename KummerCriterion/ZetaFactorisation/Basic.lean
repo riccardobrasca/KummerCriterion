@@ -32,12 +32,12 @@ variable (p : ℕ) [hp : Fact p.Prime]
 /-- A chosen multiplicative equivalence between complex-valued Dirichlet
 characters mod `p` and the unit group `(ZMod p)ˣ`. -/
 noncomputable def dirichletCharacterMulEquivUnits : DirichletCharacter ℂ p ≃* (ZMod p)ˣ := by
-  letI : NeZero p := ⟨hp.1.ne_zero⟩
+  letI : NeZero p := ⟨hp.out.ne_zero⟩
   exact (DirichletCharacter.mulEquiv_units ℂ p).some
 
 /-- There are exactly `p - 1` complex-valued Dirichlet characters modulo `p`. -/
 lemma card_dirichletCharacter_complex : Nat.card (DirichletCharacter ℂ p) = p - 1 := by
-  rw [DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity, Nat.totient_prime hp.1]
+  rw [DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity, Nat.totient_prime hp.out]
 
 /-- For prime modulus `p`, the `L`-function of the trivial character is
 `(1 - p^{-s}) ζ(s)`. -/
@@ -410,23 +410,26 @@ lemma zetaInteger_isIntegralGenerator :
   exact IsCyclotomicExtension.Rat.adjoin_singleton_eq_top (IsCyclotomicExtension.zeta_spec p ℚ K)
 
 lemma zetaInteger_exponent_eq_one :
-    RingOfIntegers.exponent (zetaInteger (p := p) (K := K)) = 1 :=
-  RingOfIntegers.exponent_eq_one_iff.mpr (zetaInteger_isIntegralGenerator (p := p) (K := K))
+    NumberField.RingOfIntegers.exponent (zetaInteger (p := p) (K := K)) = 1 :=
+  NumberField.RingOfIntegers.exponent_eq_one_iff.mpr
+    (zetaInteger_isIntegralGenerator (p := p) (K := K))
 
 lemma prime_not_dvd_zetaInteger_exponent {ℓ : ℕ} [Fact ℓ.Prime] :
-    ¬ ℓ ∣ RingOfIntegers.exponent (zetaInteger (p := p) (K := K)) := by
+    ¬ ℓ ∣ NumberField.RingOfIntegers.exponent (zetaInteger (p := p) (K := K)) := by
   rw [zetaInteger_exponent_eq_one]
   exact Nat.Prime.not_dvd_one (Fact.out : ℓ.Prime)
 
 noncomputable def primesOverEquivMonicFactorsMod (ℓ : ℕ) [Fact ℓ.Prime] :
   Ideal.primesOver (rationalPrimeIdeal ℓ) (𝓞 K) ≃
-      RingOfIntegers.monicFactorsMod (θ := zetaInteger (p := p) (K := K)) (p := ℓ) :=
+      NumberField.RingOfIntegers.monicFactorsMod (θ := zetaInteger (p := p) (K := K))
+        (p := ℓ) :=
   NumberField.Ideal.primesOverSpanEquivMonicFactorsMod
     (K := K) (θ := zetaInteger (p := p) (K := K))
     (p := ℓ) (prime_not_dvd_zetaInteger_exponent (p := p) (K := K) (ℓ := ℓ))
 
 lemma monicFactorsMod_card_eq_localPrimeCount {ℓ : ℕ} [Fact ℓ.Prime] (hℓp : ℓ ≠ p) :
-    (RingOfIntegers.monicFactorsMod (θ := zetaInteger (p := p) (K := K)) (p := ℓ)).card =
+    (NumberField.RingOfIntegers.monicFactorsMod (θ := zetaInteger (p := p) (K := K))
+      (p := ℓ)).card =
       localPrimeCount (p := p) ℓ hℓp := by
   classical
   have hmin : minpoly ℤ (zetaInteger (p := p) (K := K)) = cyclotomic p ℤ := by
@@ -436,7 +439,7 @@ lemma monicFactorsMod_card_eq_localPrimeCount {ℓ : ℕ} [Fact ℓ.Prime] (hℓ
   have hcop : ℓ.Coprime p := (coprime_of_prime_ne (p := p) hℓp).symm
   have hFcard : Fintype.card (ZMod ℓ) = ℓ ^ 1 := by
     rw [pow_one]; exact ZMod.card ℓ
-  unfold RingOfIntegers.monicFactorsMod
+  unfold NumberField.RingOfIntegers.monicFactorsMod
   rw [hmin, Polynomial.map_cyclotomic_int,
     Polynomial.normalizedFactors_cyclotomic_card hFcard hcop]
   unfold localPrimeCount localResidueDegree unitOfPrimeNe

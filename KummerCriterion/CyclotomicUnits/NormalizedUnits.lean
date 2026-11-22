@@ -291,11 +291,11 @@ theorem isUnit_normalizedCyclotomicUnitPlus
       (normalizedCyclotomicUnitPlus (p := p) (K := K) hp_odd a ha_two ha_le)) := by
     rw [algebraMap_normalizedCyclotomicUnitPlus]
     exact (normalizedCyclotomicUnitKOfRange (p := p) (K := K) a ha_two ha_le).isUnit
-  have h_norm_unit : IsUnit (RingOfIntegers.norm K⁺
+  have h_norm_unit : IsUnit (NumberField.RingOfIntegers.norm K⁺
       (algebraMap (𝓞 K⁺) (𝓞 K)
         (normalizedCyclotomicUnitPlus (p := p) (K := K) hp_odd a ha_two ha_le))) :=
     h_unit.map _
-  rw [RingOfIntegers.norm_algebraMap] at h_norm_unit
+  rw [NumberField.RingOfIntegers.norm_algebraMap] at h_norm_unit
   have hfin_ne : Module.finrank K⁺ K ≠ 0 := by
     rw [finrank_K_over_Kplus]
     decide

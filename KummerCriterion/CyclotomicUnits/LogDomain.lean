@@ -173,7 +173,7 @@ def completedLogArg (u : completedLogDomain (p := p) (K := K)) :
 omit [NumberField.IsCMField K] in
 theorem completedLogArg_mem (u : completedLogDomain (p := p) (K := K)) :
     completedLogArg (p := p) (K := K) u ∈ lambdaIdeal p K :=
-  u.2
+  u.property
 
 omit [NumberField.IsCMField K] in
 /-- Coordinate of the `n`th power of a principal unit with coordinate `x`. -/
@@ -238,11 +238,11 @@ theorem samePrimeFiniteLog_principalUnitPowCoord_eq_nsmul
             (p := p) (K := K) hf)
     _ =
       ∑ i ∈ (Finset.univ : Finset (Fin p)).attach,
-        samePrimeFiniteLog (p := p) (K := K) N (f i.1) (hf i.1 i.2) := hprod
+        samePrimeFiniteLog (p := p) (K := K) N (f i.val) (hf i.val i.property) := hprod
     _ = p • samePrimeFiniteLog (p := p) (K := K) N x hx := by
       have hsum :
           (∑ i ∈ (Finset.univ : Finset (Fin p)).attach,
-              samePrimeFiniteLog (p := p) (K := K) N (f i.1) (hf i.1 i.2)) =
+              samePrimeFiniteLog (p := p) (K := K) N (f i.val) (hf i.val i.property)) =
             ∑ _i ∈ (Finset.univ : Finset (Fin p)).attach,
               samePrimeFiniteLog (p := p) (K := K) N x hx := by
         refine Finset.sum_congr rfl ?_
@@ -753,7 +753,7 @@ theorem completedLog_relation_of_CPlus_product_mem_powers
         PadicLogSetup.DworkParameter.Conjugation.dworkCompleteComplexConj
             (p := p) K (S : DworkCompleteIntegerRing p K) =
           (S : DworkCompleteIntegerRing p K) :=
-      S.2
+      S.property
     have hconj_y :
         p •
             PadicLogSetup.DworkParameter.Conjugation.dworkCompleteComplexConj

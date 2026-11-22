@@ -266,7 +266,7 @@ theorem continuous_rationalToLambdaWithValRingHom :
     (Valued.hasBasis_nhds_zero _ _), true_and, forall_const]
   intro γ
   have hγ_mem :
-      {z : WithVal vK | Valued.v.restrict z < γ.1} ∈ 𝓝 (0 : WithVal vK) :=
+      {z : WithVal vK | Valued.v.restrict z < γ.val} ∈ 𝓝 (0 : WithVal vK) :=
     (Valued.hasBasis_nhds_zero (WithVal vK) ℤᵐ⁰).mem_of_mem (i := γ) trivial
   obtain ⟨n, hn⟩ := (eventually_atTop.1 (hp_tendsto hγ_mem))
   let sourceP : WithVal vQ :=
@@ -281,7 +281,7 @@ theorem continuous_rationalToLambdaWithValRingHom :
         apply hpq_ne
         have := congrArg (WithVal.equiv vQ) hzero
         simpa [sourceP] using this
-      exact zero_lt_iff.mpr <|
+      exact pos_iff_ne_zero.mpr <|
         (Valuation.ne_zero_iff
           (Valued.v : Valuation (WithVal vQ) ℤᵐ⁰)).mpr hsourceP_nz
   refine ⟨Units.mk0 (Valued.v.restrict sourceP) hsourceP_ne, ?_⟩
@@ -303,7 +303,7 @@ theorem continuous_rationalToLambdaWithValRingHom :
     simpa [rationalToLambdaWithValRingHom, rationalToLambdaComapWithValRingHom,
       targetP, sourceP, vQ, vK, Valuation.comap_apply, map_pow] using! hx_comap
   exact hx_target.trans <| by
-    have hn' : Valued.v.restrict (targetP ^ n) < γ.1 := hn n le_rfl
+    have hn' : Valued.v.restrict (targetP ^ n) < γ.val := hn n le_rfl
     rwa [Valuation.restrict_lt_iff_lt_embedding] at hn'
 
 /-- The completion-level map from the rational `p`-adic completion to the

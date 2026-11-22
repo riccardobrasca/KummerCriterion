@@ -78,8 +78,7 @@ theorem coeff_logOf_rationalArtinHasseNormalizedExpMinusOneSeries_eq_bernoulli
       (PowerSeries.coeff (R := ℚ) (2 * j))
         (PowerSeries.logOf formalExpNormalizedMinusOne) :=
         coeff_logOf_eq_of_coeff_eq_le
-          (rationalArtinHasseNormalizedExpMinusOneSeries_constantCoeff (p := p))
-          formalExpNormalizedMinusOne_constantCoeff hlow
+          (rationalArtinHasseNormalizedExpMinusOneSeries_constantCoeff (p := p)) hlow
     _ =
       (_root_.bernoulli (2 * j) : ℚ) /
         (((2 * j : ℕ) : ℚ) * (Nat.factorial (2 * j) : ℚ)) :=
@@ -150,11 +149,11 @@ terms and then regrouped by normalized homogeneous degree below `p - 1`. -/
 theorem normalizedFiniteLogApprox_evenCoeff_eq_lowHomogeneousDegreeSums
     (hp_five : 5 ≤ p) (j : Fin (kummerLogRank p)) :
     valuedLambdaQuotientDworkCoeffModP (p := p) (K := K)
-        (kummerLogEvenPowerIndex (p := p) hp_five j).1
+        (kummerLogEvenPowerIndex (p := p) hp_five j).val
         (dworkParameterNormalizedFiniteLogApprox (p := p) (K := K)) =
       ∑ d ∈ Finset.range (p - 1),
         valuedLambdaQuotientDworkCoeffModP (p := p) (K := K)
-          (kummerLogEvenPowerIndex (p := p) hp_five j).1
+          (kummerLogEvenPowerIndex (p := p) hp_five j).val
           (Ideal.Quotient.factorPow (lambdaIdeal p K) (by omega :
               p - 1 ≤ (p - 2) + 1)
             (samePrimeFiniteArtinHasseNormalizedCoordLogHomogeneousDegreeSum
@@ -167,7 +166,7 @@ theorem normalizedFiniteLogApprox_evenCoeff_eq_lowHomogeneousDegreeSums
     dworkParameterApprox p K ((p - 2) + 1)
   let hx : x ∈ lambdaIdeal p K :=
     dworkParameterApprox_mem_lambdaIdeal (p := p) (K := K) ((p - 2) + 1)
-  let i : Fin (p - 1) := (kummerLogEvenPowerIndex (p := p) hp_five j).1
+  let i : Fin (p - 1) := (kummerLogEvenPowerIndex (p := p) hp_five j).val
   let hle : p - 1 ≤ (p - 2) + 1 := by omega
   let term : ℕ → ℕ → ValuedIntegerRing p K ⧸ (lambdaIdeal p K) ^ ((p - 2) + 1) :=
     fun n d =>
@@ -282,12 +281,12 @@ on an even Kummer row is the formal Bernoulli coefficient. -/
 theorem valuedLambdaQuotientDworkCoeffModP_unscaledNormalizedFiniteLog_even_eq_formal
     (hp_five : 5 ≤ p) (j : Fin (kummerLogRank p)) :
     valuedLambdaQuotientDworkCoeffModP (p := p) (K := K)
-        (kummerLogEvenPowerIndex (p := p) hp_five j).1
+        (kummerLogEvenPowerIndex (p := p) hp_five j).val
         (dworkParameterNormalizedFiniteLogApprox (p := p) (K := K)) =
       -kummerLogUnitFactor p (kummerLogRowIndex (p := p) j) *
         bernoulliFactor p (kummerLogRowIndex (p := p) j) := by
   classical
-  let i : Fin (p - 1) := (kummerLogEvenPowerIndex (p := p) hp_five j).1
+  let i : Fin (p - 1) := (kummerLogEvenPowerIndex (p := p) hp_five j).val
   let e : ℕ := (i : ℕ)
   have heq : e = 2 * kummerLogRowIndex (p := p) j := by
     rfl
@@ -349,14 +348,14 @@ theorem kummerLogDworkArtinHasseSpecializedFiniteLogCoeffModP_eq_one_sub_pow_mul
         (p := p) (K := K) hp_three hp_five j a =
       (1 -
           (kummerLogColumnIndex (p := p) hp_three a : ZMod p) ^
-            ((kummerLogEvenPowerIndex (p := p) hp_five j).1 : ℕ)) *
+            ((kummerLogEvenPowerIndex (p := p) hp_five j).val : ℕ)) *
         valuedLambdaQuotientDworkCoeffModP (p := p) (K := K)
-          (kummerLogEvenPowerIndex (p := p) hp_five j).1
+          (kummerLogEvenPowerIndex (p := p) hp_five j).val
           (dworkParameterNormalizedFiniteLogApprox (p := p) (K := K)) := by
   rw [kummerLogDworkArtinHasseSpecializedFiniteLogCoeffModP_eq]
   exact valuedLambdaQuotientDworkCoeffModP_specializedFiniteLog_eq_one_sub_pow_mul_unscaled
     (p := p) (K := K) hp_three a
-    (kummerLogEvenPowerIndex (p := p) hp_five j).1
+    (kummerLogEvenPowerIndex (p := p) hp_five j).val
 
 omit [NumberField.IsCMField K] in
 /-- Once the unscaled even-row normalized finite-log coefficient is known,
@@ -366,7 +365,7 @@ theorem kummerLogDworkArtinHasseSpecializedFiniteLogCoeffModP_eq_formal_of_unsca
     (j a : Fin (kummerLogRank p))
     (hunscaled :
       valuedLambdaQuotientDworkCoeffModP (p := p) (K := K)
-          (kummerLogEvenPowerIndex (p := p) hp_five j).1
+          (kummerLogEvenPowerIndex (p := p) hp_five j).val
           (dworkParameterNormalizedFiniteLogApprox (p := p) (K := K)) =
         -kummerLogUnitFactor p (kummerLogRowIndex (p := p) j) *
           bernoulliFactor p (kummerLogRowIndex (p := p) j)) :
@@ -439,7 +438,7 @@ theorem concreteKummerLogMatrix_eq_two_mul_specializedFiniteLogCoeffModP
       (2 : ZMod p) *
         kummerLogDworkArtinHasseSpecializedFiniteLogCoeffModP
           (p := p) (K := K) hp_three hp_five j a := by
-  let i : Fin (p - 1) := (kummerLogEvenPowerIndex (p := p) hp_five j).1
+  let i : Fin (p - 1) := (kummerLogEvenPowerIndex (p := p) hp_five j).val
   let z : ValuedIntegerRing p K ⧸ (lambdaIdeal p K) ^ (p - 1) :=
     Ideal.Quotient.factorPow (lambdaIdeal p K) (by omega :
         p - 1 ≤ (p - 2) + 1)

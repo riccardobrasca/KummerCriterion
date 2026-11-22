@@ -46,7 +46,7 @@ lemma localFactorsPlus_agree_prime_ne_p (hp_odd : p ≠ 2)
     dedekindLocalFactor K⁺ (q : ℕ) s =
       (1 - ((q : ℕ) : ℂ) ^ (-s)) * evenCharLocalFactor (p := p) (q : ℕ) s := by
   have : IsCMField K := isCMField_of_cyclotomic (p := p) (K := K) hp_odd
-  have : Fact (q : ℕ).Prime := ⟨q.2⟩
+  have : Fact (q : ℕ).Prime := ⟨q.property⟩
   rw [dedekindLocalFactor_eq_pow_localResidueDegreePlus (p := p) (K := K) hp_odd hq]
   symm
   simpa [neg_mul] using

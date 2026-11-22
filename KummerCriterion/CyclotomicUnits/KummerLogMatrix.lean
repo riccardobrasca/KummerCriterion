@@ -206,7 +206,7 @@ omit [Fact p.Prime] in
 @[simp]
 theorem kummerLogEvenPowerIndex_val
     (hp_five : 5 ≤ p) (j : Fin (kummerLogRank p)) :
-    ((kummerLogEvenPowerIndex (p := p) hp_five j).1 : ℕ) =
+    ((kummerLogEvenPowerIndex (p := p) hp_five j).val : ℕ) =
       2 * ((j : ℕ) + 1) :=
   rfl
 

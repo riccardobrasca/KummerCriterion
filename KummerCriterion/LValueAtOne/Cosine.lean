@@ -38,7 +38,7 @@ lemma norm_sum_range_cos_le {x : ℝ} (hx₀ : 0 < x) (hx₁ : x < 1) (n : ℕ) 
     rw [Complex.re_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [show z ^ i = Complex.exp (((2 * Real.pi * x * i : ℝ) : ℂ) * Complex.I) by
-      rw [← Complex.exp_nat_mul]
+      rw [← Complex.exp_natCast_mul]
       congr 1
       norm_num
       ring, Complex.exp_ofReal_mul_I_re]

@@ -132,7 +132,7 @@ theorem rationalPadicPrimeIdeal_pow_isOpen (n : ℕ) :
     dsimp [r]
     rw [Valuation.restrict_le_iff]
   rw [← hpre]
-  exact hopenF.preimage continuous_subtype_val
+  exact hopenF.preimage continuous_subtypeVal
 
 theorem rationalPadicInteger_natCast_prime_valuation_eq_exp_neg_one :
     Valued.v (((p : RationalPadicIntegerRing p) :
@@ -642,19 +642,19 @@ noncomputable def dworkParameterPowerApproxSeq
   | N + 1 =>
       let prev := dworkParameterPowerApproxSeq x N
       let hstep := dworkParameterPowerLinearMap_oneStepCorrection
-        (p := p) (K := K) (N := N) x prev.1 prev.2
+        (p := p) (K := K) (N := N) x prev.val prev.property
       let b := Classical.choose hstep
       let hcorrExists := Classical.choose_spec hstep
       let corr := Classical.choose hcorrExists
       let hcorrSpec := Classical.choose_spec hcorrExists
-      ⟨prev.1 + corr, hcorrSpec.2⟩
+      ⟨prev.val + corr, hcorrSpec.2⟩
 
 theorem dworkParameterPowerApproxSeq_spec
     (x : DworkCompleteIntegerRing p K) (N : ℕ) :
     x - dworkParameterPowerLinearMap p K
-        (dworkParameterPowerApproxSeq p K x N).1 ∈
+        (dworkParameterPowerApproxSeq p K x N).val ∈
       (dworkParameterIdeal p K) ^ N :=
-  (dworkParameterPowerApproxSeq p K x N).2
+  (dworkParameterPowerApproxSeq p K x N).property
 
 noncomputable def dworkParameterPowerApproxStepCoeff
     (x : DworkCompleteIntegerRing p K) (N : ℕ) :
@@ -662,8 +662,8 @@ noncomputable def dworkParameterPowerApproxStepCoeff
   Classical.choose
     (dworkParameterPowerLinearMap_oneStepCorrection
       (p := p) (K := K) (N := N) x
-      (dworkParameterPowerApproxSeq p K x N).1
-      (dworkParameterPowerApproxSeq p K x N).2)
+      (dworkParameterPowerApproxSeq p K x N).val
+      (dworkParameterPowerApproxSeq p K x N).property)
 
 noncomputable def dworkParameterPowerApproxStepCorrection
     (x : DworkCompleteIntegerRing p K) (N : ℕ) :
@@ -672,8 +672,8 @@ noncomputable def dworkParameterPowerApproxStepCorrection
     (Classical.choose_spec
       (dworkParameterPowerLinearMap_oneStepCorrection
         (p := p) (K := K) (N := N) x
-        (dworkParameterPowerApproxSeq p K x N).1
-        (dworkParameterPowerApproxSeq p K x N).2))
+        (dworkParameterPowerApproxSeq p K x N).val
+        (dworkParameterPowerApproxSeq p K x N).property))
 
 theorem dworkParameterPowerApproxStepCorrection_eq_single
     (x : DworkCompleteIntegerRing p K) (N : ℕ) :
@@ -685,13 +685,13 @@ theorem dworkParameterPowerApproxStepCorrection_eq_single
     (Classical.choose_spec
       (dworkParameterPowerLinearMap_oneStepCorrection
         (p := p) (K := K) (N := N) x
-        (dworkParameterPowerApproxSeq p K x N).1
-        (dworkParameterPowerApproxSeq p K x N).2))).1
+        (dworkParameterPowerApproxSeq p K x N).val
+        (dworkParameterPowerApproxSeq p K x N).property))).1
 
 theorem dworkParameterPowerApproxSeq_succ_eq_stepCorrection
     (x : DworkCompleteIntegerRing p K) (N : ℕ) :
-    (dworkParameterPowerApproxSeq p K x (N + 1)).1 =
-      (dworkParameterPowerApproxSeq p K x N).1 +
+    (dworkParameterPowerApproxSeq p K x (N + 1)).val =
+      (dworkParameterPowerApproxSeq p K x N).val +
         dworkParameterPowerApproxStepCorrection p K x N :=
   rfl
 
@@ -742,8 +742,8 @@ theorem dworkParameterPowerApproxStepCorrection_mem_primeIdeal_pow_smul_top_of_l
 theorem dworkParameterPowerApproxSeq_succ_sub_mem_primeIdeal_pow_smul_top_of_le
     (x : DworkCompleteIntegerRing p K) (N q : ℕ)
     (hq : q ≤ dworkParameterPowerBlock p N) :
-    (dworkParameterPowerApproxSeq p K x (N + 1)).1 -
-        (dworkParameterPowerApproxSeq p K x N).1 ∈
+    (dworkParameterPowerApproxSeq p K x (N + 1)).val -
+        (dworkParameterPowerApproxSeq p K x N).val ∈
       ((rationalPadicPrimeIdeal p) ^ q •
         (⊤ : Submodule (RationalPadicIntegerRing p)
           (Fin (p - 1) → RationalPadicIntegerRing p))) := by
@@ -755,8 +755,8 @@ theorem dworkParameterPowerApproxSeq_succ_sub_mem_primeIdeal_pow_smul_top_of_le
 theorem dworkParameterPowerApproxSeq_sub_mem_primeIdeal_pow_smul_top_of_mul_pred_le
     (x : DworkCompleteIntegerRing p K) {q M N : ℕ}
     (hMN : M ≤ N) (hM : q * (p - 1) ≤ M) :
-    (dworkParameterPowerApproxSeq p K x N).1 -
-        (dworkParameterPowerApproxSeq p K x M).1 ∈
+    (dworkParameterPowerApproxSeq p K x N).val -
+        (dworkParameterPowerApproxSeq p K x M).val ∈
       ((rationalPadicPrimeIdeal p) ^ q •
         (⊤ : Submodule (RationalPadicIntegerRing p)
           (Fin (p - 1) → RationalPadicIntegerRing p))) := by
@@ -768,20 +768,20 @@ theorem dworkParameterPowerApproxSeq_sub_mem_primeIdeal_pow_smul_top_of_mul_pred
         le_dworkParameterPowerBlock_of_mul_pred_le (p := p)
           (hM.trans hMN)
       have hstep :
-          (dworkParameterPowerApproxSeq p K x (N + 1)).1 -
-              (dworkParameterPowerApproxSeq p K x N).1 ∈
+          (dworkParameterPowerApproxSeq p K x (N + 1)).val -
+              (dworkParameterPowerApproxSeq p K x N).val ∈
             ((rationalPadicPrimeIdeal p) ^ q •
               (⊤ : Submodule (RationalPadicIntegerRing p)
                 (Fin (p - 1) → RationalPadicIntegerRing p))) :=
         dworkParameterPowerApproxSeq_succ_sub_mem_primeIdeal_pow_smul_top_of_le
           (p := p) (K := K) x N q hqblock
       have hcalc :
-          (dworkParameterPowerApproxSeq p K x (N + 1)).1 -
-              (dworkParameterPowerApproxSeq p K x M).1 =
-            ((dworkParameterPowerApproxSeq p K x N).1 -
-                (dworkParameterPowerApproxSeq p K x M).1) +
-              ((dworkParameterPowerApproxSeq p K x (N + 1)).1 -
-                (dworkParameterPowerApproxSeq p K x N).1) := by
+          (dworkParameterPowerApproxSeq p K x (N + 1)).val -
+              (dworkParameterPowerApproxSeq p K x M).val =
+            ((dworkParameterPowerApproxSeq p K x N).val -
+                (dworkParameterPowerApproxSeq p K x M).val) +
+              ((dworkParameterPowerApproxSeq p K x (N + 1)).val -
+                (dworkParameterPowerApproxSeq p K x N).val) := by
         abel
       rw [hcalc]
       exact Submodule.add_mem _ ih hstep
@@ -789,7 +789,7 @@ theorem dworkParameterPowerApproxSeq_sub_mem_primeIdeal_pow_smul_top_of_mul_pred
 noncomputable def dworkParameterPowerApproxBlockSeq
     (x : DworkCompleteIntegerRing p K) (q : ℕ) :
     Fin (p - 1) → RationalPadicIntegerRing p :=
-  (dworkParameterPowerApproxSeq p K x (q * (p - 1))).1
+  (dworkParameterPowerApproxSeq p K x (q * (p - 1))).val
 
 theorem dworkParameterPowerApproxBlockSeq_sub_mem_primeIdeal_pow_smul_top
     (x : DworkCompleteIntegerRing p K) {m n : ℕ} (hmn : m ≤ n) :

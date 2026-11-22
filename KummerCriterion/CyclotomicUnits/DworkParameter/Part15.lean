@@ -283,26 +283,26 @@ theorem dworkEvenPowerLinearMap_injective (hp_two : 2 < p) :
     dworkParameterPowerLinearMap_injective (p := p) (K := K) hfull
   apply funext
   intro i
-  have hi := congrFun hext i.1
-  simpa [dworkEvenCoeffExtend, i.2] using hi
+  have hi := congrFun hext i.val
+  simpa [dworkEvenCoeffExtend, i.property] using hi
 
 theorem dworkEvenPowerLinearMap_surjective (hp_two : 2 < p) :
     Function.Surjective (dworkEvenPowerLinearMap (p := p) (K := K) hp_two) := by
   intro x
-  rcases dworkParameterPowerLinearMap_surjective (p := p) (K := K) x.1 with ⟨a, ha⟩
+  rcases dworkParameterPowerLinearMap_surjective (p := p) (K := K) x.val with ⟨a, ha⟩
   have ha_fixed :
       Conjugation.dworkCompleteComplexConj (p := p) K
           (dworkParameterPowerLinearMap p K a) =
         dworkParameterPowerLinearMap p K a := by
     rw [ha]
-    exact x.2
+    exact x.property
   have hodd : ∀ i : Fin (p - 1), Odd (i : ℕ) → a i = 0 :=
     fun i hi => dworkParameterPowerLinearMap_odd_coeff_eq_zero_of_fixed
       (p := p) (K := K) hp_two ha_fixed i hi
-  let b : dworkEvenPowerIndex p → RationalPadicIntegerRing p := fun i => a i.1
+  let b : dworkEvenPowerIndex p → RationalPadicIntegerRing p := fun i => a i.val
   refine ⟨b, ?_⟩
   apply Subtype.ext
-  change dworkParameterPowerLinearMap p K (dworkEvenCoeffExtend p b) = x.1
+  change dworkParameterPowerLinearMap p K (dworkEvenCoeffExtend p b) = x.val
   rw [← ha]
   congr 1
   ext i

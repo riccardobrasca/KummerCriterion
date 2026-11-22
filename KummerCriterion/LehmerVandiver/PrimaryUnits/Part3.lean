@@ -73,11 +73,12 @@ theorem isUnit_realCyclotomicUnitPlus [IsCMField K] (k : ℕ)
   have h_unit : IsUnit (realCyclotomicUnit p K k) :=
     isUnit_realCyclotomicUnit p K k hk hp_two
   rw [← algebraMap_realCyclotomicUnitPlus p K k] at h_unit
-  have h_norm_unit : IsUnit (RingOfIntegers.norm (NumberField.maximalRealSubfield K)
+  have h_norm_unit : IsUnit (NumberField.RingOfIntegers.norm
+      (NumberField.maximalRealSubfield K)
       (algebraMap (𝓞 (NumberField.maximalRealSubfield K)) (𝓞 K)
         (realCyclotomicUnitPlus p K k))) :=
     h_unit.map _
-  rw [RingOfIntegers.norm_algebraMap] at h_norm_unit
+  rw [NumberField.RingOfIntegers.norm_algebraMap] at h_norm_unit
   have hfin_ne : Module.finrank (NumberField.maximalRealSubfield K) K ≠ 0 := by
     rw [finrank_K_over_Kplus]
     decide

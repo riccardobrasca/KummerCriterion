@@ -173,7 +173,6 @@ theorem coeff_logOf_formalExpNormalizedMinusOne_eq_bernoulli
 theorem coeff_logOf_eq_of_coeff_eq_le
     {A : Type*} [CommRing A] [Algebra ℚ A] {F G : PowerSeries A} {d : ℕ}
     (hF0 : PowerSeries.constantCoeff F = 1)
-    (hG0 : PowerSeries.constantCoeff G = 1)
     (hcoeff : ∀ k, k ≤ d → PowerSeries.coeff k F = PowerSeries.coeff k G) :
     PowerSeries.coeff d (PowerSeries.logOf F) =
       PowerSeries.coeff d (PowerSeries.logOf G) := by
@@ -184,7 +183,7 @@ theorem coeff_logOf_eq_of_coeff_eq_le
   apply sub_eq_zero.mp
   rw [PowerSeries.logOf_eq, PowerSeries.logOf_eq, ← map_sub]
   exact PowerSeries.X_pow_dvd_iff.mp
-    (PowerSeries.X_pow_dvd_subst_sub_subst (by simp [hF0]) (by simp [hG0])
+    (PowerSeries.X_pow_dvd_subst_sub_subst (by simp [hF0])
       hdiv (PowerSeries.log A)) d (Nat.lt_succ_self d)
 
 /-- Reduction of a rational number modulo `p`, written using numerator and

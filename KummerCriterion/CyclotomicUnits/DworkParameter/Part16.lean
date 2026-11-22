@@ -65,7 +65,7 @@ theorem one_add_pow_sub_one_sub_natCast_mul_mem_pow_succ
 /-- The p-adic integers indexed by a bundled prime, with the `Fact` instance
 supplied by the bundle. -/
 abbrev padicIntOfPrime (q : Nat.Primes) : Type :=
-  @PadicInt q.1 ⟨q.2⟩
+  @PadicInt q.val ⟨q.property⟩
 
 /-- The concrete `ℤ_p` model used on the Dwork side is the integer subring of
 the rational `(p)`-adic completion. Mathlib's `ℤ_[p]` is canonically

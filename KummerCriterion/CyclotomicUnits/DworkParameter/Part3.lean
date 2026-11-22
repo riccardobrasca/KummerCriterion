@@ -620,16 +620,16 @@ theorem samePrimeFiniteLogAdditivity_degree_sum_eq_zero (N d : ℕ)
     {x y : ValuedIntegerRing p K} (hx : x ∈ lambdaIdeal p K)
     (hy : y ∈ lambdaIdeal p K) :
     (∑ a ∈ (Finset.Icc 1 d).attach,
-      samePrimeNatDivEvalAtDegree (p := p) (K := K) N a.1 d
+      samePrimeNatDivEvalAtDegree (p := p) (K := K) N a.val d
         (by
-          have ha1 : 1 ≤ a.1 := (Finset.mem_Icc.mp a.2).1
+          have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
           exact Nat.ne_zero_of_lt ha1)
-        (samePrimeFiniteLogAdditivityNumerator (p := p) (K := K) x y d a.1)
+        (samePrimeFiniteLogAdditivityNumerator (p := p) (K := K) x y d a.val)
         (samePrimeFiniteLogAdditivityNumerator_mem_lambdaIdeal_pow
-          (p := p) (K := K) hx hy d a.1)
+          (p := p) (K := K) hx hy d a.val)
         (by
-          have ha1 : 1 ≤ a.1 := (Finset.mem_Icc.mp a.2).1
-          have had : a.1 ≤ d := (Finset.mem_Icc.mp a.2).2
+          have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
+          have had : a.val ≤ d := (Finset.mem_Icc.mp a.property).2
           exact samePrimeFiniteLogAdditivity_den_exponent_le (p := p)
             (Nat.ne_zero_of_lt ha1) had)) = 0 := by
   classical
@@ -656,41 +656,41 @@ theorem samePrimeFiniteLogAdditivity_degree_sum_eq_zero (N d : ℕ)
             (p := p) (K := K) x y d))
   calc
     (∑ a ∈ (Finset.Icc 1 d).attach,
-      samePrimeNatDivEvalAtDegree (p := p) (K := K) N a.1 d
+      samePrimeNatDivEvalAtDegree (p := p) (K := K) N a.val d
         (by
-          have ha1 : 1 ≤ a.1 := (Finset.mem_Icc.mp a.2).1
+          have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
           exact Nat.ne_zero_of_lt ha1)
-        (samePrimeFiniteLogAdditivityNumerator (p := p) (K := K) x y d a.1)
+        (samePrimeFiniteLogAdditivityNumerator (p := p) (K := K) x y d a.val)
         (samePrimeFiniteLogAdditivityNumerator_mem_lambdaIdeal_pow
-          (p := p) (K := K) hx hy d a.1)
+          (p := p) (K := K) hx hy d a.val)
         (by
-          have ha1 : 1 ≤ a.1 := (Finset.mem_Icc.mp a.2).1
-          have had : a.1 ≤ d := (Finset.mem_Icc.mp a.2).2
+          have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
+          have had : a.val ≤ d := (Finset.mem_Icc.mp a.property).2
           exact samePrimeFiniteLogAdditivity_den_exponent_le (p := p)
             (Nat.ne_zero_of_lt ha1) had))
         =
       ∑ a ∈ (Finset.Icc 1 d).attach,
-        samePrimeNatDivEval (p := p) (K := K) N a.1 0
+        samePrimeNatDivEval (p := p) (K := K) N a.val 0
           (by
-            have ha1 : 1 ≤ a.1 := (Finset.mem_Icc.mp a.2).1
+            have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
             exact Nat.ne_zero_of_lt ha1)
-          (z a.1) (hz0 a.1 a.2) := by
+          (z a.val) (hz0 a.val a.property) := by
         refine Finset.sum_congr rfl ?_
         intro a _ha
         dsimp [z]
         exact samePrimeNatDivEvalAtDegree_eq_samePrimeNatDivEval
           (p := p) (K := K)
           (by
-            have ha1 : 1 ≤ a.1 := (Finset.mem_Icc.mp a.2).1
+            have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
             exact Nat.ne_zero_of_lt ha1)
           (samePrimeFiniteLogAdditivityNumerator_mem_lambdaIdeal_pow
-            (p := p) (K := K) hx hy d a.1)
+            (p := p) (K := K) hx hy d a.val)
           (by
-            have ha1 : 1 ≤ a.1 := (Finset.mem_Icc.mp a.2).1
-            have had : a.1 ≤ d := (Finset.mem_Icc.mp a.2).2
+            have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
+            have had : a.val ≤ d := (Finset.mem_Icc.mp a.property).2
             exact samePrimeFiniteLogAdditivity_den_exponent_le (p := p)
               (Nat.ne_zero_of_lt ha1) had)
-          (hz0 a.1 a.2)
+          (hz0 a.val a.property)
     _ = 0 := htransport
 
 theorem samePrimeFiniteLogAdditivity_term_eq (N d n : ℕ) (hn : n ≠ 0)

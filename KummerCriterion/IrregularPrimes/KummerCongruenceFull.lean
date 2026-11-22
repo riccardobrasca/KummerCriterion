@@ -285,7 +285,7 @@ theorem p_mul_bernoulli_mem_padicInt
       refine ⟨-((p : ℕ) : ℤ_[p]) * twoInv, ?_⟩
       rw [bernoulli_one]
       have h2Q_ne : (2 : ℚ_[p]) ≠ 0 := by norm_num
-      have h_half : ((-1 / 2 : ℚ) : ℚ_[p]) = -((twoInv : ℤ_[p]) : ℚ_[p]) :=
+      have h_half : ((-2⁻¹ : ℚ) : ℚ_[p]) = -((twoInv : ℤ_[p]) : ℚ_[p]) :=
         mul_left_cancel₀ h2Q_ne (by push_cast; linear_combination htwo_mul_inv_Qp)
       rw [h_half]
       push_cast
@@ -465,15 +465,15 @@ theorem faulhaber_remainder_sum_mem_h_p_sq
     faulhaber_remainder_term_mem_h_p_sq (p := p) (h := h) (i := i)
       hp_ge_five hh_pos hh_even hi)
   set W : ℤ_[p] := ∑ i ∈ Finset.attach (Finset.range h),
-    w i.1 (Finset.mem_range.mp i.2) with hW_def
+    w i.val (Finset.mem_range.mp i.property) with hW_def
   refine ⟨W, ?_⟩
   rw [← Finset.sum_attach]
   rw [show ((h : ℚ_[p]) * (p : ℚ_[p]) ^ 2 * (W : ℚ_[p])) =
       ∑ i ∈ Finset.attach (Finset.range h),
         (h : ℚ_[p]) * (p : ℚ_[p]) ^ 2 *
-          ((w i.1 (Finset.mem_range.mp i.2) : ℤ_[p]) : ℚ_[p]) from ?_]
+          ((w i.val (Finset.mem_range.mp i.property) : ℤ_[p]) : ℚ_[p]) from ?_]
   · refine Finset.sum_congr rfl fun i _ => ?_
-    exact hw i.1 (Finset.mem_range.mp i.2)
+    exact hw i.val (Finset.mem_range.mp i.property)
   · rw [hW_def]
     simp [PadicInt.coe_sum, Finset.mul_sum]
 
@@ -687,7 +687,7 @@ theorem voronoi_term_mod_h_p_sq
       binomial_high_term_mem_h_p_sq (p := p) (h := h) (nu := h - m)
         (X := X) (Y := Y) hp_ge_five hh_pos (by omega) (by omega))
     set W : ℤ_[p] := ∑ m ∈ Finset.attach (Finset.range (h - 1)),
-      w m.1 (Finset.mem_range.mp m.2) with hW_def
+      w m.val (Finset.mem_range.mp m.property) with hW_def
     refine ⟨W, ?_⟩
     have h_tail :
         (∑ m ∈ Finset.range (h - 1),
@@ -698,12 +698,12 @@ theorem voronoi_term_mod_h_p_sq
       rw [show ((h : ℚ_[p]) * (p : ℚ_[p]) ^ 2 * (W : ℚ_[p])) =
           ∑ m ∈ Finset.attach (Finset.range (h - 1)),
             (h : ℚ_[p]) * (p : ℚ_[p]) ^ 2 *
-              ((w m.1 (Finset.mem_range.mp m.2) : ℤ_[p]) : ℚ_[p]) from ?_]
+              ((w m.val (Finset.mem_range.mp m.property) : ℤ_[p]) : ℚ_[p]) from ?_]
       · refine Finset.sum_congr rfl fun m _ => ?_
-        have hm_lt : m.1 < h - 1 := Finset.mem_range.mp m.2
-        have hm_le : m.1 ≤ h := by omega
-        have hhm : h - (h - m.1) = m.1 := Nat.sub_sub_self hm_le
-        have hwm := hw m.1 hm_lt
+        have hm_lt : m.val < h - 1 := Finset.mem_range.mp m.property
+        have hm_le : m.val ≤ h := by omega
+        have hhm : h - (h - m.val) = m.val := Nat.sub_sub_self hm_le
+        have hwm := hw m.val hm_lt
         simpa [hhm] using hwm
       · rw [hW_def]
         simp [PadicInt.coe_sum, Finset.mul_sum]

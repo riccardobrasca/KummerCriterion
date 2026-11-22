@@ -109,7 +109,7 @@ lemma maximalRealSubfield_torsion_eq_one_or_neg_one
         (IsPrimitiveRoot.orderOf _),
       IsTotallyReal.finrank (K := L), Module.finrank_pos (R := ℚ) (M := L)]
   · interval_cases hi : orderOf (x : (𝓞 L)ˣ)
-    · linarith [orderOf_pos_iff.2 ((CommGroup.mem_torsion x.1).1 x.2)]
+    · linarith [orderOf_pos_iff.2 ((CommGroup.mem_torsion x.val).1 x.property)]
     · exact .inl (orderOf_eq_one_iff.1 hi)
     · rw [← orderOf_units, CharP.orderOf_eq_two_iff 0 (by decide)] at hi
       simp [← Units.val_inj, hi]
@@ -214,7 +214,7 @@ lemma zetaInteger_not_mem_field_range (hp_odd' : p ≠ 2) :
       Set.range (algebraMap (NumberField.maximalRealSubfield K) K) := by
   rintro ⟨x, hx⟩
   have hxmem : (algebraMap (NumberField.maximalRealSubfield K) K x) ∈
-      NumberField.maximalRealSubfield K := x.2
+      NumberField.maximalRealSubfield K := x.property
   have hzmem : (((IsCyclotomicExtension.zeta_spec p ℚ K).toInteger : 𝓞 K) : K) ∈
       NumberField.maximalRealSubfield K := by
     simpa [hx] using hxmem

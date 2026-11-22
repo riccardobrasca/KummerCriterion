@@ -352,17 +352,17 @@ theorem IsRIntegralPS.substInv_of_coeff_one
       · simp [PowerSeries.substInv, PowerSeries.substInvFun, hP1, IsRIntegralRat.one]
       · let B : PowerSeries ℚ :=
           ∑ i : Fin (m + 2),
-            PowerSeries.C (PowerSeries.substInvFun P i.1) * PowerSeries.X ^ i.1
+            PowerSeries.C (PowerSeries.substInvFun P i.val) * PowerSeries.X ^ i.val
         have hB : IsRIntegralPS r B := by
           dsimp [B]
           refine IsRIntegralPS.finset_sum (Finset.univ : Finset (Fin (m + 2)))
-            (fun i => PowerSeries.C (PowerSeries.substInvFun P i.1) *
-              PowerSeries.X ^ i.1) ?_
+            (fun i => PowerSeries.C (PowerSeries.substInvFun P i.val) *
+              PowerSeries.X ^ i.val) ?_
           intro i _
-          have hi : i.1 < m + 2 := i.2
-          have hcoeff : IsRIntegralRat r (PowerSeries.substInvFun P i.1) := by
-            simpa [PowerSeries.substInv] using ih i.1 hi
-          exact IsRIntegralPS.C_mul_X_pow hcoeff i.1
+          have hi : i.val < m + 2 := i.isLt
+          have hcoeff : IsRIntegralRat r (PowerSeries.substInvFun P i.val) := by
+            simpa [PowerSeries.substInv] using ih i.val hi
+          exact IsRIntegralPS.C_mul_X_pow hcoeff i.val
         have hB0 : PowerSeries.constantCoeff B = 0 := by
           rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply B]
           dsimp [B]

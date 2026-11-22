@@ -113,14 +113,14 @@ theorem p_mul_vonStaudtCorrection_mem_padicInt
     rw [vonStaudtPrimesFor, Finset.mem_filter] at hq
     exact p_mul_inv_nat_prime_mem_padicInt hq.2.1
   choose z hz using hterm
-  refine ⟨∑ x ∈ s.attach, z x.1 x.2, ?_⟩
+  refine ⟨∑ x ∈ s.attach, z x.val x.property, ?_⟩
   rw [PadicInt.coe_sum]
   dsimp [s]
   push_cast
   rw [← Finset.sum_attach]
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun x _ => ?_
-  have := hz x.1 x.2
+  have := hz x.val x.property
   push_cast at this ⊢
   exact this
 

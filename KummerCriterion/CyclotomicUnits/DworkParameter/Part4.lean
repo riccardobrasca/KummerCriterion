@@ -113,27 +113,27 @@ theorem samePrimeFiniteLogProductHomogeneousGrid_degree_sub_eq_zero (N d : ℕ)
         exact (Finset.sum_subset hsubset hzero_out).symm
     _ =
       ∑ a ∈ (Finset.Icc 1 d).attach,
-        samePrimeNatDivEvalAtDegree (p := p) (K := K) N a.1 d
+        samePrimeNatDivEvalAtDegree (p := p) (K := K) N a.val d
           (by
-            have ha1 : 1 ≤ a.1 := (Finset.mem_Icc.mp a.2).1
+            have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
             exact Nat.ne_zero_of_lt ha1)
-          (samePrimeFiniteLogAdditivityNumerator (p := p) (K := K) x y d a.1)
+          (samePrimeFiniteLogAdditivityNumerator (p := p) (K := K) x y d a.val)
           (samePrimeFiniteLogAdditivityNumerator_mem_lambdaIdeal_pow
-            (p := p) (K := K) hx hy d a.1)
+            (p := p) (K := K) hx hy d a.val)
           (by
-            have ha1 : 1 ≤ a.1 := (Finset.mem_Icc.mp a.2).1
-            have had : a.1 ≤ d := (Finset.mem_Icc.mp a.2).2
+            have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
+            have had : a.val ≤ d := (Finset.mem_Icc.mp a.property).2
             exact samePrimeFiniteLogAdditivity_den_exponent_le (p := p)
               (Nat.ne_zero_of_lt ha1) had) := by
         rw [← Finset.sum_attach]
         refine Finset.sum_congr rfl ?_
         intro a _ha
-        have hn1 : 1 ≤ a.1 := (Finset.mem_Icc.mp a.2).1
-        have hnd : a.1 ≤ d := (Finset.mem_Icc.mp a.2).2
-        have hn0 : a.1 ≠ 0 := Nat.ne_zero_of_lt hn1
+        have hn1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
+        have hnd : a.val ≤ d := (Finset.mem_Icc.mp a.property).2
+        have hn0 : a.val ≠ 0 := Nat.ne_zero_of_lt hn1
         simp [f, hn0, hnd,
           samePrimeFiniteLogAdditivity_term_eq (p := p) (K := K)
-            N d a.1 hn0 hnd hx hy]
+            N d a.val hn0 hnd hx hy]
     _ = 0 := samePrimeFiniteLogAdditivity_degree_sum_eq_zero (p := p) (K := K) N d hx hy
 
 theorem samePrimeFiniteLogProductHomogeneousGrid_add (N : ℕ)

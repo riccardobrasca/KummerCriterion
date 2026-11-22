@@ -112,7 +112,7 @@ theorem complexConj_zetaSubOne_eq [IsCMField K] :
   have hconj_zeta : (ringOfIntegersComplexConj K (zeta_spec p ℚ K).toInteger : 𝓞 K) =
       ((zeta_spec p ℚ K).toInteger : 𝓞 K) ^ (p - 1) :=
     complexConj_apply_zeta (p := p) (K := K)
-  have hp1 : p - 1 + 1 = p := Nat.sub_add_cancel hp.1.one_lt.le
+  have hp1 : p - 1 + 1 = p := Nat.sub_add_cancel hp.out.one_lt.le
   have key : ((zeta_spec p ℚ K).toInteger : 𝓞 K) ^ (p - 1) *
       (zeta_spec p ℚ K).toInteger = 1 := by
     rw [← pow_succ, hp1]; exact hζ_pow

@@ -381,7 +381,7 @@ theorem samePrimeFiniteLog_finsetProductCoord
         (samePrimeFiniteLogFinsetProductCoord_mem_lambdaIdeal
           (p := p) (K := K) hx) =
       ∑ i ∈ s.attach,
-        samePrimeFiniteLog (p := p) (K := K) N (x i.1) (hx i.1 i.2) := by
+        samePrimeFiniteLog (p := p) (K := K) N (x i.val) (hx i.val i.property) := by
   classical
   induction s using Finset.induction_on with
   | empty =>
@@ -426,18 +426,18 @@ theorem samePrimeFiniteLog_finsetProductCoord
                 (p := p) (K := K) N hcoord_mem ha_mem
         _ =
           (∑ i ∈ s.attach,
-              samePrimeFiniteLog (p := p) (K := K) N (x i.1) (hs i.1 i.2)) +
+              samePrimeFiniteLog (p := p) (K := K) N (x i.val) (hs i.val i.property)) +
             samePrimeFiniteLog (p := p) (K := K) N (x a) ha_mem := by
               rw [ih hs]
         _ = ∑ i ∈ (insert a s).attach,
-              samePrimeFiniteLog (p := p) (K := K) N (x i.1) (hx i.1 i.2) := by
+              samePrimeFiniteLog (p := p) (K := K) N (x i.val) (hx i.val i.property) := by
               symm
               rw [Finset.attach_insert, Finset.sum_insert]
               · rw [Finset.sum_image]
                 · simp [add_comm]
                 · intro b _hb c _hc hbc
-                  have hval : b.1 = c.1 :=
-                    congrArg (fun z : {i // i ∈ insert a s} => z.1) hbc
+                  have hval : b.val = c.val :=
+                    congrArg (fun z : {i // i ∈ insert a s} => z.val) hbc
                   exact Subtype.ext hval
               · simp [ha]
 

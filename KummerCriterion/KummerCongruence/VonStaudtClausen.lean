@@ -66,7 +66,7 @@ lemma faulhaber_term_mem_p_sq
     rw [_root_.bernoulli_one,
       show (t + 1 - 1 : ℕ) = 2 + (t - 2) by omega, pow_add]
     have h2Q_ne : (2 : ℚ_[p]) ≠ 0 := by norm_num
-    have h_half : ((-1 / 2 : ℚ) : ℚ_[p]) = -((w : ℤ_[p]) : ℚ_[p]) :=
+    have h_half : ((-2⁻¹ : ℚ) : ℚ_[p]) = -((w : ℤ_[p]) : ℚ_[p]) :=
       mul_left_cancel₀ h2Q_ne (by push_cast; linear_combination hw_mul_Qp)
     rw [h_half]; push_cast; ring
   have hi_ge : 2 ≤ i := by omega
@@ -106,7 +106,7 @@ theorem sum_range_pow_sub_p_mul_bernoulli_weighted
   choose w hw using (fun (i : ℕ) (hi : i < t) =>
     faulhaber_term_mem_p_sq hp_odd ht_two ht_even ih_pB hi)
   set W : ℤ_[p] :=
-    ∑ i ∈ Finset.attach (Finset.range t), w i.1 (Finset.mem_range.mp i.2) with hW_def
+    ∑ i ∈ Finset.attach (Finset.range t), w i.val (Finset.mem_range.mp i.property) with hW_def
   refine ⟨W, ?_⟩
   have h_faulhaber_Q : ((t + 1 : ℚ)) * (∑ k ∈ Finset.range p, (k : ℚ) ^ t) =
       ∑ i ∈ Finset.range (t + 1),
@@ -136,9 +136,9 @@ theorem sum_range_pow_sub_p_mul_bernoulli_weighted
     rw [← Finset.sum_attach]
     rw [show (((p : ℚ_[p])) ^ 2 * ((W : ℤ_[p]) : ℚ_[p])) =
         ∑ i ∈ Finset.attach (Finset.range t),
-          ((p : ℚ_[p])) ^ 2 * ((w i.1 (Finset.mem_range.mp i.2) : ℤ_[p]) : ℚ_[p]) from ?_]
+          ((p : ℚ_[p])) ^ 2 * ((w i.val (Finset.mem_range.mp i.property) : ℤ_[p]) : ℚ_[p]) from ?_]
     · refine Finset.sum_congr rfl fun i _ => ?_
-      exact hw i.1 (Finset.mem_range.mp i.2)
+      exact hw i.val (Finset.mem_range.mp i.property)
     · rw [hW_def]
       simp [PadicInt.coe_sum, Finset.mul_sum]
   rw [mul_sub, ← h_rhs_eq, ← h_split_sum]; push_cast; ring

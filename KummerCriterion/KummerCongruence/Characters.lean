@@ -167,14 +167,14 @@ lemma orderOf_teichmullerChar : orderOf (teichmullerChar p) = p - 1 := by
   have h_apply := congrArg (fun χ : DirichletCharacter ℤ_[p] p => χ (g : ZMod p))
     (pow_orderOf_eq_one (teichmullerChar p))
   simp only [MulChar.pow_apply_coe, teichmullerChar_apply, MulChar.one_apply_coe] at h_apply
-  exact (teichmuller_isPrimitiveRoot_of_generator hg_gen).2 _ h_apply
+  exact (teichmuller_isPrimitiveRoot_of_generator hg_gen).dvd_of_pow_eq_one _ h_apply
 
 /-- `ω(-1) = -1` for any odd prime `p`. -/
 lemma teichmuller_neg_one (hp_odd : p ≠ 2) : teichmuller p (-1) = -1 := by
   have h_sq : teichmuller p (-1 : ZMod p) ^ 2 = 1 := by
     rw [sq, ← map_mul, neg_one_mul, neg_neg, map_one]
   rcases sq_eq_one_iff.mp h_sq with h1 | h_neg
-  · have : Fact (2 < p) := ⟨lt_of_le_of_ne hp.1.two_le (Ne.symm hp_odd)⟩
+  · have : Fact (2 < p) := ⟨lt_of_le_of_ne hp.out.two_le (Ne.symm hp_odd)⟩
     exact absurd (by simpa using congrArg PadicInt.toZMod h1) ZMod.neg_one_ne_one
   · exact h_neg
 

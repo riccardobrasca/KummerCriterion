@@ -79,7 +79,7 @@ theorem antisymmetric_unit_is_root_of_unity [IsCMField K]
     (u : (𝓞 K)ˣ) (_hu : unitsComplexConj K u * u = 1) :
     ∃ m : ℕ, u * (unitsComplexConj K u)⁻¹ = (hζ.unit' ^ m) ^ 2 :=
   unit_inv_conj_is_root_of_unity (hζ := hζ) u
-    (lt_of_le_of_ne hp.1.two_le (Ne.symm hp_odd))
+    (lt_of_le_of_ne hp.out.two_le (Ne.symm hp_odd))
 
 include hp_odd in
 /-- An antisymmetric unit has the form `(-1)^k ζ^n`. -/
@@ -94,7 +94,7 @@ theorem antisymmetric_unit_eq_neg_one_pow_mul_zeta_pow [IsCMField K]
   have hu_sq : u ^ 2 = (hζ.unit' ^ m) ^ 2 := by
     simpa [pow_two, hcu] using hm
   have hu_fin : ∃ n : ℕ, ∃ _ : 0 < n, (u : K) ^ n = 1 := by
-    refine ⟨2 * p, Nat.mul_pos (by decide) hp.1.pos, ?_⟩
+    refine ⟨2 * p, Nat.mul_pos (by decide) hp.out.pos, ?_⟩
     have hu_sqK :
         (u : K) ^ 2 = (((((hζ.unit' ^ m) ^ 2 : (𝓞 K)ˣ) : (𝓞 K)) : K)) :=
       congrArg (fun x : (𝓞 K)ˣ => (((x : (𝓞 K)) : K))) hu_sq
@@ -109,7 +109,7 @@ theorem antisymmetric_unit_eq_neg_one_pow_mul_zeta_pow [IsCMField K]
         have hν2p : (ν ^ 2) ^ p = 1 := by
           rw [← pow_mul, mul_comm, pow_mul, hνp, one_pow]
         exact congrArg (fun x : (𝓞 K)ˣ => (((x : (𝓞 K)) : K))) hν2p
-  have hpo : Odd p := hp.1.odd_of_ne_two hp_odd
+  have hpo : Odd p := hp.out.odd_of_ne_two hp_odd
   obtain ⟨n, k, hk⟩ : ∃ n k : ℕ,
       (u : K) = (-1 : K) ^ k * IsCyclotomicExtension.zeta p ℚ K ^ n := by
     obtain ⟨N, hN, huN⟩ := hu_fin
@@ -129,7 +129,7 @@ theorem conj_zeta_pow [IsCMField K]
     (m : ℕ) :
     complexConj K (hζ.unit' ^ m : (𝓞 K)ˣ) = ((hζ.unit' ^ m)⁻¹ : (𝓞 K)ˣ) := by
   have hzeta_torsion : hζ.unit' ∈ NumberField.Units.torsion K := by
-    refine (CommGroup.mem_torsion _).2 (isOfFinOrder_iff_pow_eq_one.2 ⟨p, hp.1.pos, ?_⟩)
+    refine (CommGroup.mem_torsion _).2 (isOfFinOrder_iff_pow_eq_one.2 ⟨p, hp.out.pos, ?_⟩)
     exact hζ.unit'_pow
   simpa using complexConj_torsion K
     ⟨hζ.unit' ^ m, (NumberField.Units.torsion K).pow_mem hzeta_torsion m⟩

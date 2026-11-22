@@ -273,7 +273,7 @@ theorem prime_not_dvd_bernoulli_den_of_lt_sub_one {p n : ℕ} [hp : Fact p.Prime
     (hp_odd : p ≠ 2) (hn : n < p - 1) :
     ¬ p ∣ (_root_.bernoulli n).den := by
   obtain ⟨z, hz⟩ := bernoulli_mem_padicInt_of_lt_sub_one hp_odd n hn
-  have hnorm : ‖((_root_.bernoulli n : ℚ) : ℚ_[p])‖ ≤ 1 := by rw [hz]; exact z.2
+  have hnorm : ‖((_root_.bernoulli n : ℚ) : ℚ_[p])‖ ≤ 1 := by rw [hz]; exact z.property
   have hunit : IsUnit (((_root_.bernoulli n).den : ℕ) : ℤ_[p]) :=
     PadicInt.isUnit_den _ hnorm
   rw [PadicInt.isUnit_iff, PadicInt.norm_natCast_eq_one_iff] at hunit

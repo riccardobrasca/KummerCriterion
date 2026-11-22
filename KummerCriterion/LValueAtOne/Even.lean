@@ -94,8 +94,8 @@ theorem even_LFunction_one_eq_evenLValueRhs
     · rw [cosZeta_toAddCircle_one_eq_boundary (p := p) ha,
         norm_one_sub_stdAddChar (p := p) ha]
       simp
-  have hgauss_ne := DirichletCharacter.gaussSum_inv_ne_zero_of_isPrimitive
-    (Nat.cast_ne_zero.mpr hp.out.ne_zero : (p : ℂ) ≠ 0) hχ_prim (ZMod.isPrimitive_stdAddChar p)
+  have hgauss_ne := DirichletCharacter.gaussSum_inv_ne_zero_of_isPrimitive hχ_prim
+    (ZMod.isPrimitive_stdAddChar p)
   apply (mul_left_cancel₀ hgauss_ne)
   calc
     gaussSum χ⁻¹ (ZMod.stdAddChar (N := p)) * ZMod.LFunction χ 1

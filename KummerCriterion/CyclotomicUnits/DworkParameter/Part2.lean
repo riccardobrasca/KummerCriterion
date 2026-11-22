@@ -412,21 +412,21 @@ theorem samePrimeNatDivEval_Icc_sum_eq_zero_of_factorial_weighted_sum_eq_zero
     (hclear : (∑ n ∈ Finset.Icc 1 d,
       ((d.factorial / n : ℕ) : ValuedIntegerRing p K) * z n) = 0) :
     (∑ a ∈ (Finset.Icc 1 d).attach,
-      samePrimeNatDivEval (p := p) (K := K) N a.1 s
+      samePrimeNatDivEval (p := p) (K := K) N a.val s
         (by
-          have ha1 : 1 ≤ a.1 := (Finset.mem_Icc.mp a.2).1
+          have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
           exact Nat.ne_zero_of_lt ha1)
-        (z a.1) (hz a.1 a.2)) = 0 := by
+        (z a.val) (hz a.val a.property)) = 0 := by
   classical
   let t : Finset {n // n ∈ Finset.Icc 1 d} := (Finset.Icc 1 d).attach
   let w : {n // n ∈ Finset.Icc 1 d} → ValuedIntegerRing p K :=
-    fun a => ((d.factorial / a.1 : ℕ) : ValuedIntegerRing p K) * z a.1
+    fun a => ((d.factorial / a.val : ℕ) : ValuedIntegerRing p K) * z a.val
   have hw : ∀ a, w a ∈
       (lambdaIdeal p K) ^ (d.factorial.factorization p * (p - 1) + s) := by
     intro a
-    have ha := Finset.mem_Icc.mp a.2
+    have ha := Finset.mem_Icc.mp a.property
     exact samePrimeNatDivEval_factorial_weighted_mem
-      (p := p) (K := K) (Nat.ne_zero_of_lt ha.1) ha.2 (hz a.1 a.2)
+      (p := p) (K := K) (Nat.ne_zero_of_lt ha.1) ha.2 (hz a.val a.property)
   have hsum_zero : (∑ a ∈ t, w a) = 0 := by
     rw [show (∑ a ∈ t, w a) =
         ∑ n ∈ Finset.Icc 1 d,
@@ -441,11 +441,11 @@ theorem samePrimeNatDivEval_Icc_sum_eq_zero_of_factorial_weighted_sum_eq_zero
     exact zero_mem _
   calc
     (∑ a ∈ (Finset.Icc 1 d).attach,
-      samePrimeNatDivEval (p := p) (K := K) N a.1 s
+      samePrimeNatDivEval (p := p) (K := K) N a.val s
         (by
-          have ha1 : 1 ≤ a.1 := (Finset.mem_Icc.mp a.2).1
+          have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
           exact Nat.ne_zero_of_lt ha1)
-        (z a.1) (hz a.1 a.2))
+        (z a.val) (hz a.val a.property))
         =
       ∑ a ∈ t, samePrimeNatDivEval (p := p) (K := K) N d.factorial s
         (Nat.factorial_ne_zero d) (w a) (hw a) := by
@@ -453,11 +453,11 @@ theorem samePrimeNatDivEval_Icc_sum_eq_zero_of_factorial_weighted_sum_eq_zero
         · simp [t]
         · intro a _ha
           dsimp [w]
-          have haI : a.1 ∈ Finset.Icc 1 d := a.2
-          have ha1 : 1 ≤ a.1 := (Finset.mem_Icc.mp haI).1
-          have had : a.1 ≤ d := (Finset.mem_Icc.mp haI).2
+          have haI : a.val ∈ Finset.Icc 1 d := a.property
+          have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp haI).1
+          have had : a.val ≤ d := (Finset.mem_Icc.mp haI).2
           exact samePrimeNatDivEval_eq_factorial_denominator (p := p) (K := K)
-            (N := N) (Nat.ne_zero_of_lt ha1) had (hz a.1 a.2) (hw a)
+            (N := N) (Nat.ne_zero_of_lt ha1) had (hz a.val a.property) (hw a)
     _ =
       samePrimeNatDivEval (p := p) (K := K) N d.factorial s
         (Nat.factorial_ne_zero d) (∑ a ∈ t, w a) hsum_mem := by
@@ -480,21 +480,21 @@ theorem samePrimeNatDivEval_Icc_sum_eq_zero_of_factorial_weighted_sum_mem_lambda
         (lambdaIdeal p K) ^ (d.factorial.factorization p * (p - 1) + t))
     (ht : N + 1 ≤ t) :
     (∑ a ∈ (Finset.Icc 1 d).attach,
-      samePrimeNatDivEval (p := p) (K := K) N a.1 s
+      samePrimeNatDivEval (p := p) (K := K) N a.val s
         (by
-          have ha1 : 1 ≤ a.1 := (Finset.mem_Icc.mp a.2).1
+          have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
           exact Nat.ne_zero_of_lt ha1)
-        (z a.1) (hz a.1 a.2)) = 0 := by
+        (z a.val) (hz a.val a.property)) = 0 := by
   classical
   let T : Finset {n // n ∈ Finset.Icc 1 d} := (Finset.Icc 1 d).attach
   let w : {n // n ∈ Finset.Icc 1 d} → ValuedIntegerRing p K :=
-    fun a => ((d.factorial / a.1 : ℕ) : ValuedIntegerRing p K) * z a.1
+    fun a => ((d.factorial / a.val : ℕ) : ValuedIntegerRing p K) * z a.val
   have hw : ∀ a, w a ∈
       (lambdaIdeal p K) ^ (d.factorial.factorization p * (p - 1) + s) := by
     intro a
-    have ha := Finset.mem_Icc.mp a.2
+    have ha := Finset.mem_Icc.mp a.property
     exact samePrimeNatDivEval_factorial_weighted_mem
-      (p := p) (K := K) (Nat.ne_zero_of_lt ha.1) ha.2 (hz a.1 a.2)
+      (p := p) (K := K) (Nat.ne_zero_of_lt ha.1) ha.2 (hz a.val a.property)
   have hsum_s : (∑ a ∈ T, w a) ∈
       (lambdaIdeal p K) ^ (d.factorial.factorization p * (p - 1) + s) :=
     Ideal.sum_mem _ fun a _ha => hw a
@@ -509,11 +509,11 @@ theorem samePrimeNatDivEval_Icc_sum_eq_zero_of_factorial_weighted_sum_mem_lambda
     exact hclear
   calc
     (∑ a ∈ (Finset.Icc 1 d).attach,
-      samePrimeNatDivEval (p := p) (K := K) N a.1 s
+      samePrimeNatDivEval (p := p) (K := K) N a.val s
         (by
-          have ha1 : 1 ≤ a.1 := (Finset.mem_Icc.mp a.2).1
+          have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
           exact Nat.ne_zero_of_lt ha1)
-        (z a.1) (hz a.1 a.2))
+        (z a.val) (hz a.val a.property))
         =
       ∑ a ∈ T, samePrimeNatDivEval (p := p) (K := K) N d.factorial s
         (Nat.factorial_ne_zero d) (w a) (hw a) := by
@@ -521,11 +521,11 @@ theorem samePrimeNatDivEval_Icc_sum_eq_zero_of_factorial_weighted_sum_mem_lambda
         · simp [T]
         · intro a _ha
           dsimp [w]
-          have haI : a.1 ∈ Finset.Icc 1 d := a.2
-          have ha1 : 1 ≤ a.1 := (Finset.mem_Icc.mp haI).1
-          have had : a.1 ≤ d := (Finset.mem_Icc.mp haI).2
+          have haI : a.val ∈ Finset.Icc 1 d := a.property
+          have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp haI).1
+          have had : a.val ≤ d := (Finset.mem_Icc.mp haI).2
           exact samePrimeNatDivEval_eq_factorial_denominator (p := p) (K := K)
-            (N := N) (Nat.ne_zero_of_lt ha1) had (hz a.1 a.2) (hw a)
+            (N := N) (Nat.ne_zero_of_lt ha1) had (hz a.val a.property) (hw a)
     _ =
       samePrimeNatDivEval (p := p) (K := K) N d.factorial s
         (Nat.factorial_ne_zero d) (∑ a ∈ T, w a) hsum_s := by

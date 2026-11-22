@@ -51,14 +51,14 @@ theorem uniformContinuous_withValCongr_comap
   let w : Valuation K ℤᵐ⁰ := v.comap σ.toRingHom
   obtain ⟨k, hk⟩ :=
     restrict₀_surjective
-      (MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal v) ℤᵐ⁰)) γ.1
+      (MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal v) ℤᵐ⁰)) γ.val
   let δx : WithVal w := WithVal.toVal w (σ.symm k.ofVal)
   let δ₀ : MonoidWithZeroHom.ValueGroup₀
       (MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal w) ℤᵐ⁰)) :=
     Valued.v.restrict δx
   have hδ₀_emb :
       MonoidWithZeroHom.ValueGroup₀.embedding δ₀ =
-        MonoidWithZeroHom.ValueGroup₀.embedding γ.1 := by
+        MonoidWithZeroHom.ValueGroup₀.embedding γ.val := by
     calc
       MonoidWithZeroHom.ValueGroup₀.embedding δ₀ =
           (v.comap σ.toRingHom) (σ.symm k.ofVal) := by
@@ -76,7 +76,7 @@ theorem uniformContinuous_withValCongr_comap
               (MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal v) ℤᵐ⁰))) k) := by
         rw [MonoidWithZeroHom.ValueGroup₀.embedding_restrict₀]
         exact WithVal.apply_ofVal (v := v) k
-      _ = MonoidWithZeroHom.ValueGroup₀.embedding γ.1 := congr(embedding $hk)
+      _ = MonoidWithZeroHom.ValueGroup₀.embedding γ.val := congr(embedding $hk)
   have hδ₀_ne : δ₀ ≠ 0 := by
     rw [← map_ne_zero (MonoidWithZeroHom.ValueGroup₀.embedding
       (f := MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal w) ℤᵐ⁰))),
@@ -86,7 +86,7 @@ theorem uniformContinuous_withValCongr_comap
   intro x hx
   change Valued.v.restrict x < δ₀ at hx
   change Valued.v.restrict
-      ((WithVal.congr (v.comap σ.toRingHom) v σ).toAddMonoidHom x) < γ.1
+      ((WithVal.congr (v.comap σ.toRingHom) v σ).toAddMonoidHom x) < γ.val
   rw [Valuation.restrict_lt_iff_lt_embedding] at hx ⊢
   have hval :
       Valued.v ((WithVal.congr (v.comap σ.toRingHom) v σ).toAddMonoidHom x) =
@@ -110,14 +110,14 @@ theorem uniformContinuous_withValCongr_comap_symm
   let w : Valuation K ℤᵐ⁰ := v.comap σ.toRingHom
   obtain ⟨k, hk⟩ :=
     restrict₀_surjective
-      (MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal w) ℤᵐ⁰)) γ.1
+      (MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal w) ℤᵐ⁰)) γ.val
   let δx : WithVal v := WithVal.toVal v (σ k.ofVal)
   let δ₀ : MonoidWithZeroHom.ValueGroup₀
       (MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal v) ℤᵐ⁰)) :=
     Valued.v.restrict δx
   have hδ₀_emb :
       MonoidWithZeroHom.ValueGroup₀.embedding δ₀ =
-        MonoidWithZeroHom.ValueGroup₀.embedding γ.1 := by
+        MonoidWithZeroHom.ValueGroup₀.embedding γ.val := by
     calc
       MonoidWithZeroHom.ValueGroup₀.embedding δ₀ = v (σ k.ofVal) := by
         change MonoidWithZeroHom.ValueGroup₀.embedding (Valued.v.restrict δx) = v (σ k.ofVal)
@@ -131,7 +131,7 @@ theorem uniformContinuous_withValCongr_comap_symm
               (MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal w) ℤᵐ⁰))) k) := by
         rw [MonoidWithZeroHom.ValueGroup₀.embedding_restrict₀]
         exact WithVal.apply_ofVal (v := w) k
-      _ = MonoidWithZeroHom.ValueGroup₀.embedding γ.1 := congr(embedding $hk)
+      _ = MonoidWithZeroHom.ValueGroup₀.embedding γ.val := congr(embedding $hk)
   have hδ₀_ne : δ₀ ≠ 0 := by
     rw [← map_ne_zero (MonoidWithZeroHom.ValueGroup₀.embedding
       (f := MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal v) ℤᵐ⁰))), hδ₀_emb]
@@ -140,7 +140,7 @@ theorem uniformContinuous_withValCongr_comap_symm
   intro x hx
   change Valued.v.restrict x < δ₀ at hx
   change Valued.v.restrict
-      ((WithVal.congr (v.comap σ.toRingHom) v σ).symm.toAddMonoidHom x) < γ.1
+      ((WithVal.congr (v.comap σ.toRingHom) v σ).symm.toAddMonoidHom x) < γ.val
   rw [Valuation.restrict_lt_iff_lt_embedding] at hx ⊢
   have hval :
       Valued.v ((WithVal.congr (v.comap σ.toRingHom) v σ).symm.toAddMonoidHom x) =
@@ -194,21 +194,21 @@ theorem lambdaValuation_cyclotomicSigma_le_one_of_le_one
   let e : 𝓞 K ≃+* 𝓞 K := cyclotomicRingOfIntegersEquiv (p := p) K a
   obtain ⟨n, d, hnd⟩ := v.exists_primeCompl_mul_eq_of_integer (K := K) x hx
   have hd_not : (d : 𝓞 K) ∉ (lambdaHeightOneSpectrum p K).asIdeal := by
-    simpa [v] using (Ideal.mem_primeCompl_iff.mp d.2)
+    simpa [v] using (Ideal.mem_primeCompl_iff.mp d.property)
   let d' : v.asIdeal.primeCompl :=
-    ⟨e d.1, cyclotomicRingOfIntegersEquiv_notMem_lambda
+    ⟨e d.val, cyclotomicRingOfIntegersEquiv_notMem_lambda
       (p := p) (K := K) a hd_not⟩
   let n' : 𝓞 K := e n
   have hd'_ne : (d' : 𝓞 K) ≠ 0 := fun hd =>
-    d'.2 (by simp [hd])
+    d'.property (by simp [hd])
   have hmul :
       σ x * algebraMap (𝓞 K) K (d' : 𝓞 K) =
         algebraMap (𝓞 K) K n' := by
     have h := congrArg σ hnd
     change σ (x * algebraMap (𝓞 K) K (d : 𝓞 K)) =
       σ (algebraMap (𝓞 K) K n) at h
-    change σ x * (e d.1 : K) = (e n : K)
-    rw [map_cyclotomicRingOfIntegersEquiv_coe (p := p) (K := K) a d.1,
+    change σ x * (e d.val : K) = (e n : K)
+    rw [map_cyclotomicRingOfIntegersEquiv_coe (p := p) (K := K) a d.val,
       map_cyclotomicRingOfIntegersEquiv_coe (p := p) (K := K) a n]
     simpa [map_mul] using h
   have hquot :
@@ -217,7 +217,8 @@ theorem lambdaValuation_cyclotomicSigma_le_one_of_le_one
     · exact hmul
     · exact NumberField.RingOfIntegers.coe_ne_zero_iff.mpr hd'_ne
   rw [hquot]
-  exact (v.valuation_div_le_one_iff K n' hd'_ne (fun hd => False.elim (d'.2 hd))).2 d'.2
+  exact (v.valuation_div_le_one_iff K n' hd'_ne
+    (fun hd => False.elim (d'.property hd))).2 d'.property
 
 theorem cyclotomicSigmaOfUnit_inv_apply_apply
     (a : CyclotomicUnitDelta p) (x : K) :

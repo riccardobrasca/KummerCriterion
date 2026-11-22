@@ -160,7 +160,7 @@ lemma hasSum_mul_rpow_sin (x r : ℝ) (hr₀ : 0 ≤ r) (hr₁ : r < 1) :
   · simp [z]
   · rw [show z = (r : ℂ) * Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I) by simp [z]]
     rw [Complex.div_natCast_im, mul_pow, Complex.mul_im, ← Complex.ofReal_pow, Complex.ofReal_re,
-      Complex.ofReal_im, zero_mul, add_zero, ← Complex.exp_nat_mul]
+      Complex.ofReal_im, zero_mul, add_zero, ← Complex.exp_natCast_mul]
     rw [show (n : ℂ) * ((2 * Real.pi * x : ℝ) * Complex.I) =
         ((2 * Real.pi * x * n : ℝ) : ℂ) * Complex.I by
           norm_num
@@ -188,7 +188,7 @@ lemma hasSum_mul_rpow_cos (x r : ℝ) (hr₀ : 0 ≤ r) (hr₁ : r < 1) :
     · simp [z]
     · rw [show z = (r : ℂ) * Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I) by simp [z]]
       rw [Complex.div_natCast_re, mul_pow, Complex.mul_re, ← Complex.ofReal_pow,
-        Complex.ofReal_re, Complex.ofReal_im, zero_mul, ← Complex.exp_nat_mul]
+        Complex.ofReal_re, Complex.ofReal_im, zero_mul, ← Complex.exp_natCast_mul]
       rw [show (n : ℂ) * ((2 * Real.pi * x : ℝ) * Complex.I) =
           ((2 * Real.pi * x * n : ℝ) : ℂ) * Complex.I by
             norm_num

@@ -46,12 +46,12 @@ variable (p : ℕ) [hp : Fact p.Prime]
 (cyclotomic identity). -/
 theorem cyclotomicUnit_p_eq_zero : cyclotomicUnit p K p = 0 :=
   (zeta_spec p ℚ K).unit'_coe.geom_sum_eq_zero
-    (Nat.lt_of_lt_of_le one_lt_two hp.1.two_le)
+    (Nat.lt_of_lt_of_le one_lt_two hp.out.two_le)
 
 /-- `cyclotomicUnit p K (p - 1) = -ζ^{p-1}`. -/
 theorem cyclotomicUnit_p_sub_one :
     cyclotomicUnit p K (p - 1) = -((zeta_spec p ℚ K).unit' : 𝓞 K) ^ (p - 1) := by
-  have hp_pos : 1 ≤ p := hp.1.pos
+  have hp_pos : 1 ≤ p := hp.out.pos
   have hp_eq : (p - 1) + 1 = p := Nat.sub_add_cancel hp_pos
   have key : cyclotomicUnit p K (p - 1) +
       ((zeta_spec p ℚ K).unit' : 𝓞 K) ^ (p - 1) = 0 := by

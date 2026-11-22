@@ -247,8 +247,8 @@ lemma galEquivZMod_complexConj_eq_neg_one (hp_odd : p ≠ 2) :
         (IsCyclotomicExtension.zeta p ℚ K) ^ (p - 1) := by
     have hc' := congr((↑$(complexConj_apply_zeta (p := p) (K := K)) : K))
     rw [coe_ringOfIntegersComplexConj] at hc'
-    change (complexConj K) hζ.toInteger.1 =
-      hζ.toInteger.1 ^ (p - 1) at hc'
+    change (complexConj K) hζ.toInteger.val =
+      hζ.toInteger.val ^ (p - 1) at hc'
     simpa [c, complexConjRat_apply, hζ.coe_toInteger] using hc'
   have hpow := (IsCyclotomicExtension.autEquivPow_spec K
     (Polynomial.cyclotomic.irreducible_rat hp.out.pos) c).symm.trans hc

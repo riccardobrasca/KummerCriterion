@@ -88,7 +88,7 @@ theorem dworkParameterPowerLinearMap_coeff_mem_primeIdeal_of_eq_zero
               have hmul' : term j ∈ I ^ ((p - 1) + (j : ℕ)) := by
                 rw [pow_add]; exact hmul
               have hle : (i : ℕ) + 1 ≤ (p - 1) + (j : ℕ) := by
-                have hi_lt : (i : ℕ) < p - 1 := i.2
+                have hi_lt : (i : ℕ) < p - 1 := i.isLt
                 omega
               exact Ideal.pow_le_pow_right hle hmul'
           | inr hgt =>

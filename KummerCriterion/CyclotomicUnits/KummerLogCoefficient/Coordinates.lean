@@ -148,7 +148,7 @@ theorem dworkFixedEvenPowerBasis_repr_eq_powerBasis_repr
     (i : dworkEvenPowerIndex p) :
     (dworkFixedEvenPowerBasis (p := p) (K := K) hp_two).repr x i =
       (dworkParameterPowerBasis p K).repr
-        (x : DworkCompleteIntegerRing p K) i.1 := by
+        (x : DworkCompleteIntegerRing p K) i.val := by
   classical
   let a := (dworkFixedEvenPowerBasis (p := p) (K := K) hp_two).repr x
   have h_even :
@@ -170,9 +170,9 @@ theorem dworkFixedEvenPowerBasis_repr_eq_powerBasis_repr
         dworkEvenCoeffExtend p a :=
     dworkParameterPowerLinearMap_injective (p := p) (K := K)
       (h_full.trans h_even_val.symm)
-  have hi := congrFun hcoeff i.1
+  have hi := congrFun hcoeff i.val
   symm
-  simpa [a, dworkEvenCoeffExtend, i.2] using hi
+  simpa [a, dworkEvenCoeffExtend, i.property] using hi
 
 omit [NumberField.IsCMField K] in
 theorem lambdaIdeal_pow_pred_le_comap_dworkParameterIdeal_pow_pred :

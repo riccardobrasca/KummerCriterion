@@ -61,13 +61,13 @@ theorem dworkRamificationCorrection_evenCoeff_eq_zero_of_sub_residue
           (DworkCompleteIntegerRing p K) c ∈
         dworkParameterIdeal p K) :
     dworkParameterQuotientCoeffModP (p := p) (K := K)
-        (kummerLogEvenPowerIndex (p := p) hp_five j).1
+        (kummerLogEvenPowerIndex (p := p) hp_five j).val
         (Ideal.Quotient.mk ((dworkParameterIdeal p K) ^ (p - 1))
           (dworkRamificationUnit (p := p) (K := K) (by omega : 2 < p) *
             dworkParameter p K * Z ^ p)) = 0 := by
   let S : Type _ := DworkCompleteIntegerRing p K
   let R₀ : Type := RationalPadicIntegerRing p
-  let i : Fin (p - 1) := (kummerLogEvenPowerIndex (p := p) hp_five j).1
+  let i : Fin (p - 1) := (kummerLogEvenPowerIndex (p := p) hp_five j).val
   let y : S :=
     algebraMap R₀ S (-(c ^ p)) * dworkParameter p K
   have hmem :
@@ -230,7 +230,7 @@ theorem valuedLambdaQuotientDworkCoeffModP_samePrimeFiniteLogTerm_p_even_eq_zero
     (hp_five : 5 ≤ p) (j : Fin (kummerLogRank p))
     {x : ValuedIntegerRing p K} (hx : x ∈ lambdaIdeal p K) :
     valuedLambdaQuotientDworkCoeffModP (p := p) (K := K)
-        (kummerLogEvenPowerIndex (p := p) hp_five j).1
+        (kummerLogEvenPowerIndex (p := p) hp_five j).val
         (Ideal.Quotient.factorPow (lambdaIdeal p K) (by omega :
             p - 1 ≤ (p - 2) + 1)
           (samePrimeFiniteLogTerm (p := p) (K := K) (p - 2) p x hx)) = 0 := by
@@ -251,7 +251,7 @@ theorem valuedLambdaQuotientDworkCoeffModP_samePrimeFiniteLogTerm_p_even_eq_zero
       _ = dworkParameter p K * Z := by ring
   rw [valuedLambdaQuotientDworkCoeffModP_samePrimeFiniteLogTerm_p_eq_ramificationCorrection
     (p := p) (K := K) hp_five
-    (kummerLogEvenPowerIndex (p := p) hp_five j).1 hx hZ]
+    (kummerLogEvenPowerIndex (p := p) hp_five j).val hx hZ]
   rcases dworkComplete_residue_lift_rationalPadicInteger (p := p) (K := K) Z with
     ⟨c, hc⟩
   exact dworkRamificationCorrection_evenCoeff_eq_zero_of_sub_residue
@@ -264,10 +264,10 @@ correction has zero even coordinate. -/
 theorem normalizedFiniteLogApprox_evenCoeff_eq_ordinaryTerms
     (hp_five : 5 ≤ p) (j : Fin (kummerLogRank p)) :
     valuedLambdaQuotientDworkCoeffModP (p := p) (K := K)
-        (kummerLogEvenPowerIndex (p := p) hp_five j).1
+        (kummerLogEvenPowerIndex (p := p) hp_five j).val
         (dworkParameterNormalizedFiniteLogApprox (p := p) (K := K)) =
       valuedLambdaQuotientDworkCoeffModP (p := p) (K := K)
-        (kummerLogEvenPowerIndex (p := p) hp_five j).1
+        (kummerLogEvenPowerIndex (p := p) hp_five j).val
         (Ideal.Quotient.factorPow (lambdaIdeal p K) (by omega :
             p - 1 ≤ (p - 2) + 1)
           (∑ n ∈ Finset.Icc 1 (p - 1),
@@ -281,7 +281,7 @@ theorem normalizedFiniteLogApprox_evenCoeff_eq_ordinaryTerms
     dworkParameterNormalizedCoordApprox_mem_lambdaIdeal
       (p := p) (K := K) (p - 2)
   let hle : p - 1 ≤ (p - 2) + 1 := by omega
-  let i : Fin (p - 1) := (kummerLogEvenPowerIndex (p := p) hp_five j).1
+  let i : Fin (p - 1) := (kummerLogEvenPowerIndex (p := p) hp_five j).val
   have hlog :
       samePrimeFiniteLog (p := p) (K := K) (p - 2) x hx =
         (∑ n ∈ Finset.Icc 1 (p - 1),

@@ -36,7 +36,7 @@ include hp_odd in
 /-- Any `p`-th cyclotomic extension of `ℚ` is a CM field for `p` an odd
 prime. -/
 theorem isCMField_of_cyclotomic : IsCMField K :=
-  Rat.isCMField (S := {p}) _ ⟨p, by grind [hp.1.two_le]⟩
+  Rat.isCMField (S := {p}) _ ⟨p, by grind [hp.out.two_le]⟩
 
 /-- `[K: K⁺] = 2`. -/
 theorem finrank_K_over_Kplus [IsCMField K] :
@@ -48,8 +48,8 @@ theorem finrank_Kplus_over_rat [IsCMField K] :
     Module.finrank ℚ (K⁺) = (p - 1) / 2 := by
   have h1 : Module.finrank (K⁺) K = 2 := finrank_K_over_Kplus K
   have h2 : Module.finrank ℚ K = p - 1 := by
-    rw [IsCyclotomicExtension.finrank K (Polynomial.cyclotomic.irreducible_rat hp.1.pos),
-        Nat.totient_prime hp.1]
+    rw [IsCyclotomicExtension.finrank K (Polynomial.cyclotomic.irreducible_rat hp.out.pos),
+        Nat.totient_prime hp.out]
   have htow := Module.finrank_mul_finrank ℚ (K⁺) K
   rw [h1, h2] at htow
   exact (Nat.div_eq_of_eq_mul_left (by omega) htow.symm).symm
@@ -62,7 +62,7 @@ cyclotomic extension of `ℚ` for an odd prime `p`.
 This is the `Q = 1` fact used in the class-number-formula split. -/
 theorem indexRealUnits_eq_one [IsCMField K] :
     IsCMField.indexRealUnits K = 1 := by
-  have hp2 : 2 < p := lt_of_le_of_ne hp.1.two_le (Ne.symm hp_odd)
+  have hp2 : 2 < p := lt_of_le_of_ne hp.out.two_le (Ne.symm hp_odd)
   have hζ := IsCyclotomicExtension.zeta_spec p ℚ K
   have hzeta_torsion : hζ.unit' ∈ NumberField.Units.torsion K := by
     refine (CommGroup.mem_torsion _).2 (isOfFinOrder_iff_pow_eq_one.2 ⟨p, by omega, ?_⟩)
@@ -207,12 +207,12 @@ theorem classGroupMap_injective [IsCMField K] :
   rw [injective_iff_map_eq_one]
   intro c hc
   obtain ⟨I, rfl⟩ := ClassGroup.mk0_surjective c
-  rw [ClassGroup.mk0_eq_one_iff I.2]
-  refine isPrincipal_of_isPrincipal_map_Kplus (p := p) (hp_odd := hp_odd) (K := K) I.1 ?_
-  have hne : I.1.map (algebraMap (𝓞 (K⁺)) (𝓞 K)) ≠ ⊥ :=
+  rw [ClassGroup.mk0_eq_one_iff I.property]
+  refine isPrincipal_of_isPrincipal_map_Kplus (p := p) (hp_odd := hp_odd) (K := K) I.val ?_
+  have hne : I.val.map (algebraMap (𝓞 (K⁺)) (𝓞 K)) ≠ ⊥ :=
     (Ideal.map_eq_bot_iff_of_injective
       (FaithfulSMul.algebraMap_injective _ _)).not.mpr
-      (mem_nonZeroDivisors_iff_ne_zero.mp I.2)
+      (mem_nonZeroDivisors_iff_ne_zero.mp I.property)
   rw [← ClassGroup.mk0_eq_one_iff (mem_nonZeroDivisors_iff_ne_zero.mpr hne),
     ← ClassGroup.extendedHom_mk0]
   exact hc

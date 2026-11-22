@@ -34,7 +34,7 @@ lemma LProduct_hasProd {s : ℂ} (hs : 1 < s.re) :
 
 lemma localFactors_agree_prime_ne_p {q : Nat.Primes} (hq : (q : ℕ) ≠ p) {s : ℂ} :
     dedekindLocalFactor K (q : ℕ) s = charLocalFactor (p := p) (q : ℕ) s := by
-  have : Fact (q : ℕ).Prime := ⟨q.2⟩
+  have : Fact (q : ℕ).Prime := ⟨q.property⟩
   rw [dedekindLocalFactor_eq_pow_localResidueDegree (p := p) (K := K) hq,
     charLocalFactor_eq_pow_localResidueDegree (p := p) hq]
 

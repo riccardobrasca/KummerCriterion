@@ -136,7 +136,7 @@ theorem artinHasseExpSeries_coeff_eq_inv_factorial_of_lt
     rw [map_sub, artinHasseLogSeries_coeff_eq_X_of_lt r hk, sub_self]
   have hcoeff := PowerSeries.X_pow_dvd_iff.mp
     (PowerSeries.X_pow_dvd_subst_sub_subst (artinHasseLogSeries_constantCoeff r)
-      PowerSeries.constantCoeff_X hdiv (PowerSeries.exp ℚ)) n hn
+      hdiv (PowerSeries.exp ℚ)) n hn
   simpa [artinHasseExpSeries, map_sub, sub_eq_zero] using hcoeff
 
 /-- The series `E_r(T) - 1`, whose compositional inverse is the formal source
@@ -215,8 +215,7 @@ theorem artinHasseExpSeries_subst_inverse
   rw [sub_eq_iff_eq_add] at hinv
   have hone :
       PowerSeries.subst (artinHasseExpInverseSeries r) (1 : PowerSeries ℚ) = 1 := by
-    simpa using
-      (PowerSeries.subst_C (a := artinHasseExpInverseSeries r) (r := (1 : ℚ)))
+    simp
   rw [hone] at hinv
   simpa [add_comm] using hinv
 

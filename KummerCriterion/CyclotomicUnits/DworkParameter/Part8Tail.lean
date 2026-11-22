@@ -250,9 +250,7 @@ theorem dworkParameter_eval_exp_mod (N : ℕ) :
       _ = PowerSeries.C (1 + lambdabar) := by
               have hone :
                   PowerSeries.subst (PowerSeries.C lambdabar) (1 : PowerSeries A) = 1 := by
-                simpa using
-                  (PowerSeries.subst_C
-                    (a := (PowerSeries.C lambdabar : PowerSeries A)) (r := (1 : A)))
+                simp
               rw [PowerSeries.subst_add hClambdaSubst,
                 PowerSeries.subst_X hClambdaSubst, hone]
               simp

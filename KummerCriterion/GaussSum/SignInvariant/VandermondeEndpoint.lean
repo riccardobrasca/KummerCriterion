@@ -76,7 +76,7 @@ theorem one_sub_fourierPow_complement_pow_order_eq_negI_pow_mul_negOnePow_mul_do
     have hExpPi : Complex.exp (Real.pi * Complex.I) = (-1 : ℂ) := by
       rw [Complex.exp_mul_I]
       simp
-    rw [← Complex.exp_nat_mul]
+    rw [← Complex.exp_natCast_mul]
     have hp0 : (p : ℝ) ≠ 0 := by
       exact_mod_cast hp.out.ne_zero
     have hmulReal : (p : ℝ) * (Real.pi * (k : ℝ) / p) = (k : ℝ) * Real.pi := by
@@ -93,7 +93,7 @@ theorem one_sub_fourierPow_complement_pow_order_eq_negI_pow_mul_negOnePow_mul_do
       _ = Complex.exp ((k : ℂ) * (Real.pi * Complex.I)) := by
             rw [← mul_assoc]
       _ = Complex.exp (Real.pi * Complex.I) ^ k := by
-            rw [Complex.exp_nat_mul]
+            rw [Complex.exp_natCast_mul]
       _ = (-1 : ℂ) ^ k := by rw [hExpPi]
   have hfinal := congrArg
       (fun x : ℂ => (-Complex.I) ^ p *

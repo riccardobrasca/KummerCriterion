@@ -70,7 +70,7 @@ theorem generator_unit_eq_zeta_pow [IsCMField K]
     have hγ_mul : γ ^ e * hζ.unit' ^ e = 1 := by
       have hγhu : γ * hζ.unit' = (-1 : (𝓞 K)ˣ) := by
         dsimp [γ]
-        rw [mul_assoc, ← pow_succ, Nat.sub_one_add_one hp.1.ne_zero, hζ.unit'_pow, mul_one]
+        rw [mul_assoc, ← pow_succ, Nat.sub_one_add_one hp.out.ne_zero, hζ.unit'_pow, mul_one]
       have hmulpow : γ ^ e * hζ.unit' ^ e = (γ * hζ.unit') ^ e := by
         simpa [mul_comm, mul_left_comm, mul_assoc] using (mul_pow γ (hζ.unit') e).symm
       calc
@@ -144,7 +144,7 @@ theorem generator_unit_eq_zeta_pow [IsCMField K]
       exact hpow_sub'
     have hu'_minus_not_mem : ((((u' : (𝓞 K)ˣ) : 𝓞 K) - 1) : 𝓞 K) ∉ P := by
       intro hminus
-      have hp2 : 2 < p := lt_of_le_of_ne hp.1.two_le (Ne.symm hp_odd)
+      have hp2 : 2 < p := lt_of_le_of_ne hp.out.two_le (Ne.symm hp_odd)
       have htwo : (2 : 𝓞 K) ∈ P := by
         have hsub := Ideal.sub_mem _ hu'_plus_mem hminus
         convert hsub using 1
@@ -169,7 +169,7 @@ theorem exists_conj_fixed_associate_of_zeta_pow [IsCMField K]
     (hu : ringOfIntegersComplexConj K a = u * a)
     (hclass : ∃ n : ℕ, u = hζ.unit' ^ n) :
     ∃ b : 𝓞 K, ringOfIntegersComplexConj K b = b ∧ Ideal.span {b} = Ideal.span {a} := by
-  have hpo : Odd p := hp.1.odd_of_ne_two hp_odd
+  have hpo : Odd p := hp.out.odd_of_ne_two hp_odd
   obtain ⟨n, rfl⟩ := hclass
   obtain ⟨m, hm⟩ := exists_pow_eq_pow_two_mul hζ.unit'_pow hpo n
   let μ : (𝓞 K)ˣ := hζ.unit' ^ m

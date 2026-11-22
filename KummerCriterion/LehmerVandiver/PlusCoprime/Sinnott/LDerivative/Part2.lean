@@ -204,7 +204,7 @@ private theorem prod_one_sub_stdAddChar_eq_p :
   have h_eq_ζ : ∀ k ∈ Finset.range (p - 1),
       ZMod.stdAddChar (N := p) ((k + 1 : ℕ) : ZMod p) = ζ ^ (k + 1) := by
     intro k _
-    rw [hζ_def, ← Complex.exp_nat_mul]
+    rw [hζ_def, ← Complex.exp_natCast_mul]
     have h := ZMod.stdAddChar_coe (N := p) ((k + 1 : ℕ) : ℤ)
     rw [show ((k + 1 : ℕ) : ZMod p) = (((k + 1 : ℕ) : ℤ) : ZMod p) from by push_cast; rfl, h]
     congr 1

@@ -133,7 +133,7 @@ noncomputable def kummerLogDworkArtinHasseSpecializedFiniteLogCoeffModP
     (hp_three : 3 ≤ p) (hp_five : 5 ≤ p)
     (j a : Fin (kummerLogRank p)) : ZMod p :=
   valuedLambdaQuotientDworkCoeffModP (p := p) (K := K)
-    (kummerLogEvenPowerIndex (p := p) hp_five j).1
+    (kummerLogEvenPowerIndex (p := p) hp_five j).val
     (Ideal.Quotient.factorPow (lambdaIdeal p K) (by omega :
         p - 1 ≤ (p - 2) + 1)
       (kummerLogDworkArtinHasseSpecializedFiniteLog
@@ -146,7 +146,7 @@ theorem kummerLogDworkArtinHasseSpecializedFiniteLogCoeffModP_eq
     kummerLogDworkArtinHasseSpecializedFiniteLogCoeffModP
         (p := p) (K := K) hp_three hp_five j a =
       valuedLambdaQuotientDworkCoeffModP (p := p) (K := K)
-        (kummerLogEvenPowerIndex (p := p) hp_five j).1
+        (kummerLogEvenPowerIndex (p := p) hp_five j).val
         (Ideal.Quotient.factorPow (lambdaIdeal p K) (by omega :
             p - 1 ≤ (p - 2) + 1)
           (kummerLogDworkArtinHasseSpecializedFiniteLog

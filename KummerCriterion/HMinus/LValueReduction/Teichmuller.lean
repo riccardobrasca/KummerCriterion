@@ -193,8 +193,8 @@ abbrev OddCharacterIndex := {j : Fin (p - 1) // Odd (j : ℕ)}
 omit hp in
 theorem oddCharacterIndex_ne_two (j : OddCharacterIndex p) : p ≠ 2 := by
   intro hp_two
-  rcases j.2 with ⟨k, hk⟩
-  have hj_lt : (j.1 : ℕ) < p - 1 := j.1.is_lt
+  rcases j.property with ⟨k, hk⟩
+  have hj_lt : (j.val : ℕ) < p - 1 := j.val.is_lt
   omega
 
 /-- A fixed generator of `(ZMod p)ˣ`, used for the concrete polynomial model. -/
@@ -252,15 +252,15 @@ theorem sum_zmod_eq_sum_unitGroupGeneratorPowers
     ∑ a : ZMod p, F a =
       ∑ m : Fin (p - 1), F (((unitGroupGenerator p) ^ (m : ℕ) : (ZMod p)ˣ) : ZMod p) := by
   have hsplit :
-      ∑ a : ZMod p, F a = F 0 + ∑ a : {a : ZMod p // a ≠ 0}, F a.1 := by
+      ∑ a : ZMod p, F a = F 0 + ∑ a : {a : ZMod p // a ≠ 0}, F a.val := by
     simpa using Fintype.sum_eq_add_sum_subtype_ne F (0 : ZMod p)
   have hnonzero :
-      ∑ a : {a : ZMod p // a ≠ 0}, F a.1 =
+      ∑ a : {a : ZMod p // a ≠ 0}, F a.val =
         ∑ u : (ZMod p)ˣ, F (u : ZMod p) := by
     simpa using
       (Fintype.sum_equiv unitsEquivNeZero
         (fun u : (ZMod p)ˣ => F (u : ZMod p))
-        (fun a : {a : ZMod p // a ≠ 0} => F a.1)
+        (fun a : {a : ZMod p // a ≠ 0} => F a.val)
         (fun u => rfl)).symm
   have hpowers :
       ∑ u : (ZMod p)ˣ, F (u : ZMod p) =
@@ -271,8 +271,8 @@ theorem sum_zmod_eq_sum_unitGroupGeneratorPowers
         (fun u : (ZMod p)ˣ => F (u : ZMod p))
         (fun m => rfl)).symm
   calc
-    ∑ a : ZMod p, F a = F 0 + ∑ a : {a : ZMod p // a ≠ 0}, F a.1 := hsplit
-    _ = ∑ a : {a : ZMod p // a ≠ 0}, F a.1 := by rw [hF0, zero_add]
+    ∑ a : ZMod p, F a = F 0 + ∑ a : {a : ZMod p // a ≠ 0}, F a.val := hsplit
+    _ = ∑ a : {a : ZMod p // a ≠ 0}, F a.val := by rw [hF0, zero_add]
     _ = ∑ u : (ZMod p)ˣ, F (u : ZMod p) := hnonzero
     _ = ∑ m : Fin (p - 1),
         F (((unitGroupGenerator p) ^ (m : ℕ) : (ZMod p)ˣ) : ZMod p) := hpowers
@@ -429,7 +429,7 @@ theorem complexCharacterGenerator_pow_odd_iff (hp_odd' : p ≠ 2) (i : ℕ) :
 noncomputable def oddComplexCharacters : Finset (DirichletCharacter ℂ p) := by
   classical
   exact (Finset.univ : Finset (OddCharacterIndex p)).image
-    (fun j => (complexCharacterGenerator p) ^ (j.1 : ℕ))
+    (fun j => (complexCharacterGenerator p) ^ (j.val : ℕ))
 
 theorem oddCharacters_eq_image_oddComplexPowers (hp_odd' : p ≠ 2) :
     oddCharacters (p := p) = oddComplexCharacters (p := p) := by
@@ -459,19 +459,19 @@ theorem oddCharacters_eq_image_oddComplexPowers (hp_odd' : p ≠ 2) :
     unfold oddComplexCharacters at hχ
     rcases Finset.mem_image.mp hχ with ⟨j, -, rfl⟩
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-      exact (complexCharacterGenerator_pow_odd_iff (p := p) hp_odd' (j.1 : ℕ)).2 j.2⟩
+      exact (complexCharacterGenerator_pow_odd_iff (p := p) hp_odd' (j.val : ℕ)).2 j.property⟩
 
 theorem prod_oddCharacters_eq_prod_oddCharacterIndex (hp_odd' : p ≠ 2)
     {α : Type*} [CommMonoid α] (F : DirichletCharacter ℂ p → α) :
     Finset.prod (oddCharacters (p := p)) F =
       Finset.prod (Finset.univ : Finset (OddCharacterIndex p))
-        (fun j => F ((complexCharacterGenerator p) ^ (j.1 : ℕ))) := by
+        (fun j => F ((complexCharacterGenerator p) ^ (j.val : ℕ))) := by
   classical
   rw [oddCharacters_eq_image_oddComplexPowers (p := p) hp_odd']
   unfold oddComplexCharacters
   exact Finset.prod_image fun a _ b _ hab =>
     Subtype.ext <| Fin.ext <|
-      (complexCharacterGenerator_pow_eq_iff_of_lt (p := p) a.1.is_lt b.1.is_lt).mp hab
+      (complexCharacterGenerator_pow_eq_iff_of_lt (p := p) a.val.is_lt b.val.is_lt).mp hab
 
 theorem complexBernoulliSum_eq_eval_oddBernoulliKernelPoly (j : Fin (p - 1)) :
     ∑ a : ZMod p, ((((complexCharacterGenerator p) ^ (j : ℕ))⁻¹) a) * (a.val : ℂ) =
@@ -507,15 +507,15 @@ theorem complexBernoulliSum_eq_eval_oddBernoulliKernelPoly (j : Fin (p - 1)) :
   ac_rfl
 
 theorem complexOddBernoulliFactor_eq_eval_oddBernoulliKernelPoly (j : OddCharacterIndex p) :
-    (-(1 / 2 : ℂ)) * BernoulliGen (((complexCharacterGenerator p) ^ (j.1 : ℕ))⁻¹) 1 =
+    (-(1 / 2 : ℂ)) * BernoulliGen (((complexCharacterGenerator p) ^ (j.val : ℕ))⁻¹) 1 =
       ((p : ℂ)⁻¹ * (-(1 / 2 : ℂ))) *
         Polynomial.eval₂ (algebraMap ℚ ℂ) (complexGeneratorRoot p)
-          (oddBernoulliKernelPoly (p := p) j.1) := by
+          (oddBernoulliKernelPoly (p := p) j.val) := by
   rw [oddBernoulliFactor_eq_sum (p := p)
-    (χ := (complexCharacterGenerator p) ^ (j.1 : ℕ))
+    (χ := (complexCharacterGenerator p) ^ (j.val : ℕ))
     ((complexCharacterGenerator_pow_odd_iff (p := p) (oddCharacterIndex_ne_two (p := p) j)
-      (j.1 : ℕ)).2 j.2)]
-  rw [complexBernoulliSum_eq_eval_oddBernoulliKernelPoly (p := p) j.1]
+      (j.val : ℕ)).2 j.property)]
+  rw [complexBernoulliSum_eq_eval_oddBernoulliKernelPoly (p := p) j.val]
 
 lemma exponent_zmodUnits_eq_prime_sub_one :
     Monoid.exponent (ZMod p)ˣ = p - 1 := by
@@ -632,7 +632,7 @@ theorem oddCharactersQp_eq_image_oddTeichmullerPowers (hp_odd' : p ≠ 2) :
 noncomputable def oddQpCharacters : Finset (DirichletCharacter ℚ_[p] p) := by
   classical
   exact (Finset.univ : Finset (OddCharacterIndex p)).image
-    (fun j => (teichmullerCharQp p) ^ (j.1 : ℕ))
+    (fun j => (teichmullerCharQp p) ^ (j.val : ℕ))
 
 theorem oddCharactersQp_eq_oddQpCharacters (hp_odd' : p ≠ 2) :
     oddCharactersQp (p := p) = oddQpCharacters (p := p) := by
@@ -650,21 +650,21 @@ theorem oddCharactersQp_eq_oddQpCharacters (hp_odd' : p ≠ 2) :
   · intro hχ
     rcases Finset.mem_image.mp hχ with ⟨j, -, rfl⟩
     refine Finset.mem_image.mpr ?_
-    refine ⟨(j.1 : ℕ), Finset.mem_filter.mpr
-      ⟨Finset.mem_range.mpr j.1.is_lt, j.2⟩, ?_⟩
+    refine ⟨(j.val : ℕ), Finset.mem_filter.mpr
+      ⟨Finset.mem_range.mpr j.val.is_lt, j.property⟩, ?_⟩
     rfl
 
 theorem prod_oddCharactersQp_eq_prod_oddCharacterIndex (hp_odd' : p ≠ 2)
     {α : Type*} [CommMonoid α] (F : DirichletCharacter ℚ_[p] p → α) :
     Finset.prod (oddCharactersQp (p := p)) F =
       Finset.prod (Finset.univ : Finset (OddCharacterIndex p))
-        (fun j => F ((teichmullerCharQp p) ^ (j.1 : ℕ))) := by
+        (fun j => F ((teichmullerCharQp p) ^ (j.val : ℕ))) := by
   classical
   rw [oddCharactersQp_eq_oddQpCharacters (p := p) hp_odd']
   unfold oddQpCharacters
   exact Finset.prod_image fun a _ b _ hab =>
     Subtype.ext <| Fin.ext <|
-      (teichmullerCharQp_pow_eq_iff_of_lt (p := p) a.1.is_lt b.1.is_lt).mp hab
+      (teichmullerCharQp_pow_eq_iff_of_lt (p := p) a.val.is_lt b.val.is_lt).mp hab
 
 theorem qpadicBernoulliSum_eq_eval_oddBernoulliKernelPoly (j : Fin (p - 1)) :
     ∑ a : ZMod p, ((((teichmullerCharQp p) ^ (j : ℕ))⁻¹) a) * (a.val : ℚ_[p]) =
@@ -700,43 +700,43 @@ theorem qpadicBernoulliSum_eq_eval_oddBernoulliKernelPoly (j : Fin (p - 1)) :
   ac_rfl
 
 theorem qpadicOddBernoulliFactor_eq_eval_oddBernoulliKernelPoly (j : OddCharacterIndex p) :
-    (-(1 / 2 : ℚ_[p])) * BernoulliGen (((teichmullerCharQp p) ^ (j.1 : ℕ))⁻¹) 1 =
+    (-(1 / 2 : ℚ_[p])) * BernoulliGen (((teichmullerCharQp p) ^ (j.val : ℕ))⁻¹) 1 =
       ((p : ℚ_[p])⁻¹ * (-(1 / 2 : ℚ_[p]))) *
         Polynomial.eval₂ (algebraMap ℚ ℚ_[p]) (qpadicGeneratorRoot p)
-          (oddBernoulliKernelPoly (p := p) j.1) := by
+          (oddBernoulliKernelPoly (p := p) j.val) := by
   rw [oddBernoulliFactor_eq_sum (p := p)
-    (χ := (teichmullerCharQp p) ^ (j.1 : ℕ))
+    (χ := (teichmullerCharQp p) ^ (j.val : ℕ))
     ((teichmullerCharQp_pow_odd_iff (p := p) (oddCharacterIndex_ne_two (p := p) j)
-      (j.1 : ℕ)).2 j.2)]
-  rw [qpadicBernoulliSum_eq_eval_oddBernoulliKernelPoly (p := p) j.1]
+      (j.val : ℕ)).2 j.property)]
+  rw [qpadicBernoulliSum_eq_eval_oddBernoulliKernelPoly (p := p) j.val]
 
 theorem oddBernoulliFactor_eq_commonKernelEvaluations (j : OddCharacterIndex p) :
-    ((-(1 / 2 : ℂ)) * BernoulliGen (((complexCharacterGenerator p) ^ (j.1 : ℕ))⁻¹) 1 =
+    ((-(1 / 2 : ℂ)) * BernoulliGen (((complexCharacterGenerator p) ^ (j.val : ℕ))⁻¹) 1 =
         ((p : ℂ)⁻¹ * (-(1 / 2 : ℂ))) *
           Polynomial.eval₂ (algebraMap ℚ ℂ) (complexGeneratorRoot p)
-            (oddBernoulliKernelPoly (p := p) j.1))
+            (oddBernoulliKernelPoly (p := p) j.val))
       ∧
-    ((-(1 / 2 : ℚ_[p])) * BernoulliGen (((teichmullerCharQp p) ^ (j.1 : ℕ))⁻¹) 1 =
+    ((-(1 / 2 : ℚ_[p])) * BernoulliGen (((teichmullerCharQp p) ^ (j.val : ℕ))⁻¹) 1 =
         ((p : ℚ_[p])⁻¹ * (-(1 / 2 : ℚ_[p]))) *
           Polynomial.eval₂ (algebraMap ℚ ℚ_[p]) (qpadicGeneratorRoot p)
-            (oddBernoulliKernelPoly (p := p) j.1)) :=
+            (oddBernoulliKernelPoly (p := p) j.val)) :=
   ⟨complexOddBernoulliFactor_eq_eval_oddBernoulliKernelPoly (p := p) j,
     qpadicOddBernoulliFactor_eq_eval_oddBernoulliKernelPoly (p := p) j⟩
 
 theorem oddBernoulliProduct_eq_commonKernelEvaluations :
     ((Finset.prod (Finset.univ : Finset (OddCharacterIndex p)) fun j =>
-        (-(1 / 2 : ℂ)) * BernoulliGen (((complexCharacterGenerator p) ^ (j.1 : ℕ))⁻¹) 1) =
+        (-(1 / 2 : ℂ)) * BernoulliGen (((complexCharacterGenerator p) ^ (j.val : ℕ))⁻¹) 1) =
       Finset.prod (Finset.univ : Finset (OddCharacterIndex p)) fun j =>
         ((p : ℂ)⁻¹ * (-(1 / 2 : ℂ))) *
           Polynomial.eval₂ (algebraMap ℚ ℂ) (complexGeneratorRoot p)
-            (oddBernoulliKernelPoly (p := p) j.1))
+            (oddBernoulliKernelPoly (p := p) j.val))
       ∧
     ((Finset.prod (Finset.univ : Finset (OddCharacterIndex p)) fun j =>
-        (-(1 / 2 : ℚ_[p])) * BernoulliGen (((teichmullerCharQp p) ^ (j.1 : ℕ))⁻¹) 1) =
+        (-(1 / 2 : ℚ_[p])) * BernoulliGen (((teichmullerCharQp p) ^ (j.val : ℕ))⁻¹) 1) =
       Finset.prod (Finset.univ : Finset (OddCharacterIndex p)) fun j =>
         ((p : ℚ_[p])⁻¹ * (-(1 / 2 : ℚ_[p]))) *
           Polynomial.eval₂ (algebraMap ℚ ℚ_[p]) (qpadicGeneratorRoot p)
-            (oddBernoulliKernelPoly (p := p) j.1)) := by
+            (oddBernoulliKernelPoly (p := p) j.val)) := by
   constructor
   · refine Finset.prod_congr rfl ?_
     intro j hj
@@ -750,28 +750,28 @@ theorem oddBernoulliProduct_eq_commonKernelEvaluations :
 noncomputable def oddBernoulliProductPoly : Polynomial ℚ :=
   Finset.prod (Finset.univ : Finset (OddCharacterIndex p)) fun j =>
     Polynomial.C (((p : ℚ)⁻¹) * (-(1 / 2 : ℚ))) *
-      oddBernoulliKernelPoly (p := p) j.1
+      oddBernoulliKernelPoly (p := p) j.val
 
 theorem eval_oddBernoulliProductPoly
     {R : Type*} [Field R] [CharZero R] [Algebra ℚ R] (x : R) :
     Polynomial.eval₂ (algebraMap ℚ R) x (oddBernoulliProductPoly (p := p)) =
       Finset.prod (Finset.univ : Finset (OddCharacterIndex p)) fun j =>
         ((p : R)⁻¹ * (-(1 / 2 : R))) *
-          Polynomial.eval₂ (algebraMap ℚ R) x (oddBernoulliKernelPoly (p := p) j.1) := by
+          Polynomial.eval₂ (algebraMap ℚ R) x (oddBernoulliKernelPoly (p := p) j.val) := by
   change (Polynomial.eval₂RingHom (algebraMap ℚ R) x) (oddBernoulliProductPoly (p := p)) = _
   rw [oddBernoulliProductPoly, map_prod]
   refine Finset.prod_congr rfl ?_
   intro j hj
   change Polynomial.eval₂ (algebraMap ℚ R) x
       (Polynomial.C (((p : ℚ)⁻¹) * (-(1 / 2 : ℚ))) *
-        oddBernoulliKernelPoly (p := p) j.1) = _
+        oddBernoulliKernelPoly (p := p) j.val) = _
   rw [Polynomial.eval₂_mul, Polynomial.eval₂_C]
   congr 1
   simp
 
 theorem complexOddBernoulliProduct_eq_eval_oddBernoulliProductPoly :
     Finset.prod (Finset.univ : Finset (OddCharacterIndex p)) (fun j =>
-      (-(1 / 2 : ℂ)) * BernoulliGen (((complexCharacterGenerator p) ^ (j.1 : ℕ))⁻¹) 1) =
+      (-(1 / 2 : ℂ)) * BernoulliGen (((complexCharacterGenerator p) ^ (j.val : ℕ))⁻¹) 1) =
         Polynomial.eval₂ (algebraMap ℚ ℂ) (complexGeneratorRoot p)
           (oddBernoulliProductPoly (p := p)) := by
   rw [(oddBernoulliProduct_eq_commonKernelEvaluations (p := p)).1,
@@ -779,7 +779,7 @@ theorem complexOddBernoulliProduct_eq_eval_oddBernoulliProductPoly :
 
 theorem qpadicOddBernoulliProduct_eq_eval_oddBernoulliProductPoly :
     Finset.prod (Finset.univ : Finset (OddCharacterIndex p)) (fun j =>
-      (-(1 / 2 : ℚ_[p])) * BernoulliGen (((teichmullerCharQp p) ^ (j.1 : ℕ))⁻¹) 1) =
+      (-(1 / 2 : ℚ_[p])) * BernoulliGen (((teichmullerCharQp p) ^ (j.val : ℕ))⁻¹) 1) =
         Polynomial.eval₂ (algebraMap ℚ ℚ_[p]) (qpadicGeneratorRoot p)
           (oddBernoulliProductPoly (p := p)) := by
   rw [(oddBernoulliProduct_eq_commonKernelEvaluations (p := p)).2,
@@ -799,7 +799,7 @@ theorem hMinus_formula_oddCharacterIndex (hp_odd' : p ≠ 2) :
       (2 * p : ℂ) *
         Finset.prod (Finset.univ : Finset (OddCharacterIndex p)) fun j =>
           (-(1 / 2 : ℂ)) *
-            BernoulliGen (((complexCharacterGenerator p) ^ (j.1 : ℕ))⁻¹) 1 := by
+            BernoulliGen (((complexCharacterGenerator p) ^ (j.val : ℕ))⁻¹) 1 := by
   rw [hMinus_formula (p := p) (K := K) hp_odd']
   rw [prod_oddCharacters_eq_prod_oddCharacterIndex (p := p) hp_odd'
     (fun χ => (-(1 / 2 : ℂ)) * BernoulliGen (χ⁻¹) 1)]
@@ -811,7 +811,7 @@ theorem hMinus_formula_oddCharacterIndex_qpadic (hp_odd' : p ≠ 2) :
     ((hMinus K : ℕ) : ℚ_[p]) =
       (2 * p : ℚ_[p]) *
         Finset.prod (Finset.univ : Finset (OddCharacterIndex p)) fun j =>
-          (-(1 / 2 : ℚ_[p])) * BernoulliGen (((teichmullerCharQp p) ^ (j.1 : ℕ))⁻¹) 1 := by
+          (-(1 / 2 : ℚ_[p])) * BernoulliGen (((teichmullerCharQp p) ^ (j.val : ℕ))⁻¹) 1 := by
   let Q : Polynomial ℚ :=
     Polynomial.C (2 * p : ℚ) * oddBernoulliProductPoly (p := p) -
       Polynomial.C ((hMinus K : ℕ) : ℚ)
@@ -854,7 +854,7 @@ theorem hMinus_formula_oddCharacterIndex_qpadic (hp_odd' : p ≠ 2) :
           (sub_eq_zero.mp hq).symm
     _ = (2 * p : ℚ_[p]) *
         Finset.prod (Finset.univ : Finset (OddCharacterIndex p)) (fun j =>
-          (-(1 / 2 : ℚ_[p])) * BernoulliGen (((teichmullerCharQp p) ^ (j.1 : ℕ))⁻¹) 1) := by
+          (-(1 / 2 : ℚ_[p])) * BernoulliGen (((teichmullerCharQp p) ^ (j.val : ℕ))⁻¹) 1) := by
           rw [← qpadicOddBernoulliProduct_eq_eval_oddBernoulliProductPoly (p := p)]
 
 /-- The `ℚ_[p]` odd-character product form of `hMinus_formula`, with the odd
