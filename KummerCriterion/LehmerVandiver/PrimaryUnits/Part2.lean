@@ -110,7 +110,7 @@ theorem isUnit_realCyclotomicUnit [IsCMField K] (k : ℕ) (hk : k.Coprime p)
   unfold realCyclotomicUnit
   exact (isUnit_cyclotomicUnit p K k hk hp_two).mul
     ((isUnit_cyclotomicUnit p K k hk hp_two).map
-      (ringOfIntegersComplexConj K).toRingEquiv.toRingHom)
+      (ringOfIntegersComplexConj K).toRingHom)
 
 end RealCyclotomicUnits
 end PrimaryPlus

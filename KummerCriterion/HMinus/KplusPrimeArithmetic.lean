@@ -78,18 +78,18 @@ lemma algEquiv_eq_one_or_complexConj (σ : K ≃ₐ[K⁺] K) :
 
 lemma toRingHom_complexConj_eq_ringOfIntegersComplexConj :
     MulSemiringAction.toRingHom (K ≃ₐ[K⁺] K) (𝓞 K) (complexConj K) =
-      (ringOfIntegersComplexConj K).toRingEquiv.toRingHom := by
+      (ringOfIntegersComplexConj K).toRingHom := by
   ext x
   change (((complexConj K) • x : 𝓞 K) : K) = ((ringOfIntegersComplexConj K x : 𝓞 K) : K)
   rfl
 
 lemma pointwise_smul_complexConj_eq_map (P : Ideal (𝓞 K)) :
-    complexConj K • P = P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom := by
+    complexConj K • P = P.map (ringOfIntegersComplexConj K).toRingHom := by
   rw [Ideal.pointwise_smul_def, toRingHom_complexConj_eq_ringOfIntegersComplexConj (K := K)]
 
 lemma map_ringOfIntegersComplexConj_mem_primesOverFinset {ℓ : ℕ} [Fact ℓ.Prime]
     {P : Ideal (𝓞 K)} (hP : P ∈ primesOverFinset K ℓ) :
-    P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom ∈ primesOverFinset K ℓ := by
+    P.map (ringOfIntegersComplexConj K).toRingHom ∈ primesOverFinset K ℓ := by
   let PPlus : Ideal (𝓞 (K⁺)) := P.under (𝓞 (K⁺))
   have hP_over : P ∈ Ideal.primesOver (rationalPrimeIdeal ℓ) (𝓞 K) :=
     (mem_primesOverFinset_iff (K := K) (ℓ := ℓ)).1 hP
@@ -99,36 +99,36 @@ lemma map_ringOfIntegersComplexConj_mem_primesOverFinset {ℓ : ℕ} [Fact ℓ.P
     (mem_primesOverFinsetPlus_iff (K := K) (ℓ := ℓ)).1 hPPlus_mem
   have : P.IsPrime := hP_over.1
   have hmap_liesOver_PPlus :
-      (P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom).LiesOver PPlus :=
+      (P.map (ringOfIntegersComplexConj K).toRingHom).LiesOver PPlus :=
     Ideal.LiesOver.of_eq_map_equiv PPlus (ringOfIntegersComplexConj K) rfl
   have : PPlus.LiesOver (rationalPrimeIdeal ℓ) := hPPlus_over.2
   have hmap_liesOver :
-      (P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom).LiesOver
+      (P.map (ringOfIntegersComplexConj K).toRingHom).LiesOver
         (rationalPrimeIdeal ℓ) :=
     Ideal.LiesOver.trans (A := ℤ) (B := 𝓞 (K⁺)) (C := 𝓞 K)
-      (𝔓 := P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom)
+      (𝔓 := P.map (ringOfIntegersComplexConj K).toRingHom)
       (P := PPlus) (p := rationalPrimeIdeal ℓ)
-  have : (P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom).IsPrime :=
+  have : (P.map (ringOfIntegersComplexConj K).toRingHom).IsPrime :=
     Ideal.map_isPrime_of_equiv (ringOfIntegersComplexConj K).toRingEquiv
   rw [mem_primesOverFinset_iff (K := K) (ℓ := ℓ)]
   exact ⟨inferInstance, hmap_liesOver⟩
 
 lemma under_map_ringOfIntegersComplexConj_eq_under (P : Ideal (𝓞 K)) :
-    (P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom).under (𝓞 (K⁺)) =
+    (P.map (ringOfIntegersComplexConj K).toRingHom).under (𝓞 (K⁺)) =
       P.under (𝓞 (K⁺)) := by
   let PPlus : Ideal (𝓞 (K⁺)) := P.under (𝓞 (K⁺))
   have hmap_liesOver_PPlus :
-      (P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom).LiesOver PPlus :=
+      (P.map (ringOfIntegersComplexConj K).toRingHom).LiesOver PPlus :=
     Ideal.LiesOver.of_eq_map_equiv PPlus (ringOfIntegersComplexConj K) rfl
   simpa [PPlus] using
     (Ideal.over_def
-      (P := P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom)
+      (P := P.map (ringOfIntegersComplexConj K).toRingHom)
       (A := 𝓞 (K⁺)) (p := PPlus)).symm
 
 lemma eq_or_eq_map_ringOfIntegersComplexConj_of_under_eq {ℓ : ℕ} [Fact ℓ.Prime]
     {P Q : Ideal (𝓞 K)} (hP : P ∈ primesOverFinset K ℓ) (hQ : Q ∈ primesOverFinset K ℓ)
     (hunder : P.under (𝓞 (K⁺)) = Q.under (𝓞 (K⁺))) :
-    Q = P ∨ Q = P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom := by
+    Q = P ∨ Q = P.map (ringOfIntegersComplexConj K).toRingHom := by
   let PPlus : Ideal (𝓞 (K⁺)) := P.under (𝓞 (K⁺))
   have hP_over : P ∈ Ideal.primesOver PPlus (𝓞 K) := by
     refine ⟨((mem_primesOverFinset_iff (K := K) (ℓ := ℓ)).1 hP).1,
@@ -153,13 +153,13 @@ lemma eq_or_eq_map_ringOfIntegersComplexConj_of_under_eq {ℓ : ℕ} [Fact ℓ.P
 
 lemma primesOverFinsetContractionToPlus_fiber_eq_singleton_or_pair {ℓ : ℕ} [Fact ℓ.Prime]
     {P : Ideal (𝓞 K)} (hP : P ∈ primesOverFinset K ℓ) :
-    let Pconj := P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom
+    let Pconj := P.map (ringOfIntegersComplexConj K).toRingHom
     let fiber := (primesOverFinset K ℓ).filter
       (fun Q => Q.under (𝓞 (K⁺)) = P.under (𝓞 (K⁺)))
     (Pconj = P ∧ fiber = ({P} : Finset (Ideal (𝓞 K)))) ∨
       (Pconj ≠ P ∧ fiber = {P, Pconj}) := by
   classical
-  let Pconj : Ideal (𝓞 K) := P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom
+  let Pconj : Ideal (𝓞 K) := P.map (ringOfIntegersComplexConj K).toRingHom
   let fiber : Finset (Ideal (𝓞 K)) := (primesOverFinset K ℓ).filter
     (fun Q => Q.under (𝓞 (K⁺)) = P.under (𝓞 (K⁺)))
   have hPconj : Pconj ∈ primesOverFinset K ℓ := by
@@ -220,7 +220,7 @@ noncomputable def complexConjRat (hp_odd : p ≠ 2) : Gal(K/ℚ) := by
 lemma toRingHom_complexConjRat_eq_ringOfIntegersComplexConj (hp_odd : p ≠ 2) :
     MulSemiringAction.toRingHom Gal(K/ℚ) (𝓞 K)
         (complexConjRat (p := p) (K := K) hp_odd) =
-      (ringOfIntegersComplexConj K).toRingEquiv.toRingHom := by
+      (ringOfIntegersComplexConj K).toRingHom := by
   ext x
   change complexConjRat (p := p) (K := K) hp_odd x =
       ((ringOfIntegersComplexConj K x : 𝓞 K) : K)
@@ -228,7 +228,7 @@ lemma toRingHom_complexConjRat_eq_ringOfIntegersComplexConj (hp_odd : p ≠ 2) :
 
 lemma pointwise_smul_complexConjRat_eq_map (hp_odd : p ≠ 2) (P : Ideal (𝓞 K)) :
     (complexConjRat (p := p) (K := K) hp_odd • P) =
-      P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom := by
+      P.map (ringOfIntegersComplexConj K).toRingHom := by
   rw [Ideal.pointwise_smul_def, toRingHom_complexConjRat_eq_ringOfIntegersComplexConj
     (p := p) (K := K) hp_odd]
 
@@ -345,7 +345,7 @@ lemma complexConjRat_mem_stabilizer_iff_even_localResidueDegree
 lemma map_ringOfIntegersComplexConj_eq_self_iff_even_localResidueDegree
     (hp_odd : p ≠ 2) {ℓ : ℕ} [Fact ℓ.Prime] (hℓp : ℓ ≠ p)
     {P : Ideal (𝓞 K)} (hP : P ∈ primesOverFinset K ℓ) :
-    P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom = P ↔
+    P.map (ringOfIntegersComplexConj K).toRingHom = P ↔
       Even (localResidueDegree (p := p) ℓ hℓp) := by
   let c : Gal(K/ℚ) := complexConjRat (p := p) (K := K) hp_odd
   constructor
@@ -367,7 +367,7 @@ lemma map_ringOfIntegersComplexConj_eq_self_iff_even_localResidueDegree
 lemma map_ringOfIntegersComplexConj_eq_self_iff_localResidueDegreePlus_eq_half
     (hp_odd : p ≠ 2) {ℓ : ℕ} [Fact ℓ.Prime] (hℓp : ℓ ≠ p)
     {P : Ideal (𝓞 K)} (hP : P ∈ primesOverFinset K ℓ) :
-    P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom = P ↔
+    P.map (ringOfIntegersComplexConj K).toRingHom = P ↔
       localResidueDegreePlus (p := p) ℓ hℓp = localResidueDegree (p := p) ℓ hℓp / 2 := by
   rw [map_ringOfIntegersComplexConj_eq_self_iff_even_localResidueDegree
     (p := p) (K := K) hp_odd hℓp hP]
@@ -493,7 +493,7 @@ lemma primesOver_inertiaDeg_eq_localResidueDegreePlus
   have hP_inertia :
       P.inertiaDeg ℤ = localResidueDegree (p := p) ℓ hℓp :=
     primesOver_inertiaDeg_eq_localResidueDegree (p := p) (K := K) hℓp P hP_over
-  by_cases hfix : P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom = P
+  by_cases hfix : P.map (ringOfIntegersComplexConj K).toRingHom = P
   · have hfiber_card : fiber.card = 1 := by
       rcases primesOverFinsetContractionToPlus_fiber_eq_singleton_or_pair (K := K) hP_fin with
         hsingle | hpair
@@ -521,12 +521,12 @@ lemma primesOver_inertiaDeg_eq_localResidueDegreePlus
       · exact (hfix hsingle.1).elim
       · have hpair_fiber :
             fiber =
-              ({P, P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom} :
+              ({P, P.map (ringOfIntegersComplexConj K).toRingHom} :
                 Finset (Ideal (𝓞 K))) := by
           simpa [fiber, hPPlus_eq] using hpair.2
         rw [hpair_fiber]
         rw [Finset.card_eq_two]
-        exact ⟨P, P.map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom,
+        exact ⟨P, P.map (ringOfIntegersComplexConj K).toRingHom,
           by simpa [eq_comm] using hpair.1, rfl⟩
     have hcard_primes : (Ideal.primesOver PPlus (𝓞 K)).ncard = 2 := by
       rw [← hfiber_ncard]

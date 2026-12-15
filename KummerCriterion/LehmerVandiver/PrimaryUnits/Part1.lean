@@ -239,7 +239,7 @@ theorem zetaSubOne_dvd_complexConj_cyclotomicUnit_sub_natCast [IsCMField K] (k :
   have h_apply :
       ringOfIntegersComplexConj K (((zeta_spec p ℚ K).unit' : 𝓞 K) - 1) ∣
       ringOfIntegersComplexConj K (cyclotomicUnit p K k - (k : 𝓞 K)) :=
-    map_dvd (ringOfIntegersComplexConj K).toRingEquiv.toRingHom h
+    map_dvd (ringOfIntegersComplexConj K).toRingHom h
   rw [map_sub, map_sub (a := cyclotomicUnit p K k), map_one,
     map_natCast] at h_apply
   have hassoc :

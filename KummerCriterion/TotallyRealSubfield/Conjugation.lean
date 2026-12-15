@@ -27,16 +27,16 @@ variable (p : ℕ) [hp : Fact p.Prime] (hp_odd : p ≠ 2)
 /-- Complex conjugation sends a principal ideal to the principal ideal of the
 conjugated generator. -/
 theorem conj_map_span_singleton [IsCMField K] (a : 𝓞 K) :
-    (Ideal.span {a}).map (ringOfIntegersComplexConj K).toRingEquiv.toRingHom =
+    (Ideal.span {a}).map (ringOfIntegersComplexConj K).toRingHom =
       Ideal.span {ringOfIntegersComplexConj K a} := by
   simpa using
-    (Ideal.map_span ((ringOfIntegersComplexConj K).toRingEquiv.toRingHom) ({a} : Set (𝓞 K)))
+    (Ideal.map_span ((ringOfIntegersComplexConj K).toRingHom) ({a} : Set (𝓞 K)))
 
 /-- Complex conjugation acts trivially on ideals extended from `𝒪_{K⁺}`. -/
 theorem ideal_map_conj_eq [IsCMField K]
     (I : Ideal (𝓞 (NumberField.maximalRealSubfield K))) :
     (I.map (algebraMap (𝓞 (NumberField.maximalRealSubfield K)) (𝓞 K))).map
-        (ringOfIntegersComplexConj K).toRingEquiv.toRingHom =
+        (ringOfIntegersComplexConj K).toRingHom =
       I.map (algebraMap (𝓞 (NumberField.maximalRealSubfield K)) (𝓞 K)) := by
   rw [Ideal.map_map]
   congr
