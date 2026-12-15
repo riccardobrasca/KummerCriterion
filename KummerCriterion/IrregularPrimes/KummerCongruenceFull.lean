@@ -965,6 +965,7 @@ theorem voronoi_floor_sum_sModEq_of_pred_modEq
   push_cast at hzQ
   linear_combination hzQ
 
+set_option linter.longDeclaration false in
 /-- Full divided-Bernoulli Kummer congruence for primes `p ≥ 5`, proved from
 the side-condition-free Voronoi congruence. -/
 theorem bernoulli_div_sModEq_of_modEq_full_geFive

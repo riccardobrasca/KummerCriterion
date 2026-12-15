@@ -3,7 +3,7 @@ module
 public import KummerCriterion.CyclotomicUnits.DworkParameter.Part2
 public import Mathlib.RingTheory.PowerSeries.Log
 import KummerCriterion.Reflection.ResidueSymbol.DworkFactorization.FiniteLogBounds
-import TauCeti.RingTheory.PowerSeries.Log
+import TauCeti.RingTheory.PowerSeries.Log.Basic
 import Mathlib.RingTheory.WittVector.IsPoly
 import Mathlib.Tactic.ENatToNat
 import Mathlib.Tactic.NormNum.Irrational

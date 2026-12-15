@@ -179,7 +179,7 @@ theorem dworkComplete_evalₐ_eq_zero_of_mem_lambdaIdeal_pow
     simpa [S, dworkCompleteLambdaIdeal, Ideal.map_pow] using hx
   have hle :
       ((lambdaIdeal p K) ^ N).map (algebraMap R S) ≤
-        RingHom.ker (AdicCompletion.evalₐ (lambdaIdeal p K) N) := by
+        RingHom.ker (AdicCompletion.evalₐ (lambdaIdeal p K) N).toRingHom := by
     rw [Ideal.map_le_iff_le_comap]
     intro y hy
     change AdicCompletion.evalₐ (lambdaIdeal p K) N

@@ -1,6 +1,7 @@
 module
 
 public import FltRegular.NumberTheory.RegularPrimes
+import Mathlib.NumberTheory.NumberField.Cyclotomic.PID
 import KummerCriterion.BernoulliFast.ValuesUpTo100
 import Mathlib.Analysis.SpecialFunctions.Bernstein
 import Mathlib.Tactic.ENatToNat
@@ -84,8 +85,9 @@ private theorem regular_of_bernoulli_values
 
 theorem isRegularPrime_three_lt100 :
     letI : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-    IsRegularPrime 3 :=
-  isRegularPrime_three
+    IsRegularPrime 3 := by
+  have := IsCyclotomicExtension.Rat.three_pid (CyclotomicField 3 ℚ)
+  exact isRegularPrime_of_isPrincipalIdealRing 3
 
 theorem isRegularPrime_five_lt100 :
     letI : Fact (Nat.Prime 5) := ⟨by norm_num⟩

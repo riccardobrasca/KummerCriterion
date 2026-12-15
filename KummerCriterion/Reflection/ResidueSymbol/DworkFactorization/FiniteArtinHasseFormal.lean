@@ -1,7 +1,7 @@
 module
 
 public import KummerCriterion.Reflection.ResidueSymbol.ArtinHasse.Part1
-public import TauCeti.RingTheory.PowerSeries.Log
+public import TauCeti.RingTheory.PowerSeries.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.RingTheory.WittVector.IsPoly
 import Mathlib.Tactic.ENatToNat

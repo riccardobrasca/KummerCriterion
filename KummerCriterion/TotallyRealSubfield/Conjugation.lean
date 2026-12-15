@@ -160,13 +160,6 @@ theorem multiplicity_zetaPrime_even_of_map_eq_span [IsCMField K]
   let P : Ideal (𝓞 K) := zetaPrime p K
   let PPlus : Ideal (𝓞 (NumberField.maximalRealSubfield K)) := zetaPrimePlus p K
   let π : 𝓞 K := (zeta_spec p ℚ K).toInteger - 1
-  have hI0 : I ≠ ⊥ := by
-    intro hbot
-    rw [hbot, Ideal.map_bot] at hIa
-    exact ha (by simpa [Ideal.span_singleton_eq_bot] using hIa.symm)
-  have hmap0 : I.map f ≠ ⊥ := by
-    rw [hIa]
-    simp [ha]
   have hP0 : P ≠ ⊥ := zetaPrime_ne_bot p K
   have hPprime : P.IsPrime := by
     dsimp [P]
@@ -180,20 +173,20 @@ theorem multiplicity_zetaPrime_even_of_map_eq_span [IsCMField K]
   have hPIrr : Irreducible P := (Ideal.prime_of_isPrime hP0 hPprime).irreducible
   have hPPlusIrr : Irreducible PPlus :=
     (Ideal.prime_of_isPrime hPPlus0 inferInstance).irreducible
-  have hemul : emultiplicity P (I.map f) = PPlus.ramificationIdx' P * emultiplicity PPlus I := by
+  have hemul : multiplicity P (I.map f) =
+      P.ramificationIdx (𝓞 (NumberField.maximalRealSubfield K)) * multiplicity PPlus I := by
     simpa [P, PPlus, f] using
-      Ideal.IsDedekindDomain.emultiplicity_map_eq_ramificationIdx'_mul
+      Ideal.IsDedekindDomain.multiplicity_map_eq_ramificationIdx_mul
         (R := 𝓞 (NumberField.maximalRealSubfield K)) (S := 𝓞 K)
-        (v := PPlus) (w := P) (I := I) hI0 hPPlusIrr hPIrr hP0
+        (p := PPlus) (q := P) (I := I) hP0
   have hcount_even :
       Even (Multiset.count P (UniqueFactorizationMonoid.normalizedFactors (I.map f))) := by
     rw [Even]
     refine ⟨Multiset.count PPlus (UniqueFactorizationMonoid.normalizedFactors I), ?_⟩
     have hemul' := hemul
-    rw [Ideal.ramificationIdx'_eq_ramificationIdx (p := PPlus) (q := P) hPPlus0,
-      ramificationIdx_zetaPrimePlus_eq_two (p := p) (hp_odd := hp_odd) (K := K),
-      UniqueFactorizationMonoid.emultiplicity_eq_count_normalizedFactors hPIrr hmap0,
-      UniqueFactorizationMonoid.emultiplicity_eq_count_normalizedFactors hPPlusIrr hI0,
+    rw [ramificationIdx_zetaPrimePlus_eq_two (p := p) (hp_odd := hp_odd) (K := K),
+      UniqueFactorizationMonoid.multiplicity_eq_count_normalizedFactors hPIrr,
+      UniqueFactorizationMonoid.multiplicity_eq_count_normalizedFactors hPPlusIrr,
       normalize_eq P, normalize_eq PPlus] at hemul'
     have hemul_nat :
         Multiset.count P (UniqueFactorizationMonoid.normalizedFactors (I.map f)) =

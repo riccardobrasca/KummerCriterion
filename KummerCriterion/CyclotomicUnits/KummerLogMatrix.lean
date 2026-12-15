@@ -53,10 +53,8 @@ noncomputable def cyclotomicComplexConjGal
     (hp_gt_two : 2 < p) : Gal(K / ℚ) := by
   haveI : NumberField.IsCMField K :=
     IsCyclotomicExtension.Rat.isCMField (S := {p}) K ⟨p, rfl, hp_gt_two⟩
-  exact
-    { (NumberField.IsCMField.complexConj K).toRingEquiv with
-      commutes' := fun q =>
-        map_ratCast ((NumberField.IsCMField.complexConj K).toRingEquiv.toRingHom) q }
+  exact AlgEquiv.ofCommutes (NumberField.IsCMField.complexConj K).toRingEquiv fun q =>
+    map_ratCast ((NumberField.IsCMField.complexConj K).toRingEquiv.toRingHom) q
 
 /-- Under the standard cyclotomic Galois identification, complex conjugation
 is the element `-1` of `(ZMod p)^*`. -/
@@ -465,7 +463,7 @@ noncomputable def kummerLogCompletedColumn
             =
           Ideal.Quotient.factorPow I hMN
             (kummerLogColumnCoord (p := p) (K := K) hp_three a N) := by
-            refine Quotient.inductionOn'
+            refine Quotient.inductionOn
               (kummerLogColumnCoord (p := p) (K := K) hp_three a N) ?_
             intro r
             rfl
@@ -475,7 +473,7 @@ noncomputable def kummerLogCompletedColumn
         _ = (Ideal.quotientEquivAlgOfEq R hEqM)
             ((Ideal.quotientEquivAlgOfEq R hEqM).symm
               (kummerLogColumnCoord (p := p) (K := K) hp_three a M)) := by
-            refine Quotient.inductionOn'
+            refine Quotient.inductionOn
               (kummerLogColumnCoord (p := p) (K := K) hp_three a M) ?_
             intro r
             rfl
@@ -498,7 +496,7 @@ theorem kummerLogCompletedColumn_evalₐ
       ((Ideal.quotientEquivAlgOfEq (ValuedIntegerRing p K) hEq).symm
         (kummerLogColumnCoord (p := p) (K := K) hp_three a N)) =
       kummerLogColumnCoord (p := p) (K := K) hp_three a N
-  refine Quotient.inductionOn'
+  refine Quotient.inductionOn
     (kummerLogColumnCoord (p := p) (K := K) hp_three a N) ?_
   intro r
   rfl

@@ -109,7 +109,7 @@ theorem evalₐ_factor_pow_le {m n : ℕ} (hmn : m ≤ n) (x : AdicCompletion I 
         ((AdicCompletion.eval I R m) x) :=
     AdicCompletion.transitionMap_comp_eval_apply (I := I) (M := R) hmn x
   rw [← htrans]
-  induction ((AdicCompletion.eval I R n) x) using Quotient.inductionOn' with
+  induction ((AdicCompletion.eval I R n) x) using Quotient.inductionOn with
   | h r =>
     rfl
 
@@ -153,7 +153,7 @@ theorem adicCompletionRingHomOfIdealMapEqFamily_compatible
         (ideal_pow_le_comap_ringEquiv_of_map_eq (I := I) e he m)
         (AdicCompletion.evalₐ I m x)
   rw [← evalₐ_factor_pow_le (I := I) hmn x]
-  induction AdicCompletion.evalₐ I n x using Quotient.inductionOn' with
+  induction AdicCompletion.evalₐ I n x using Quotient.inductionOn with
   | h r =>
     rfl
 
@@ -188,7 +188,7 @@ theorem quotientMap_ringEquiv_symm_apply_quotientMap_ringEquiv
         (Ideal.quotientMap (I ^ n) (e : R →+* R)
           (ideal_pow_le_comap_ringEquiv_of_map_eq (I := I) e he n) x) =
       x := by
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | h r =>
     change Ideal.Quotient.mk (I ^ n) (e.symm (e r)) =
       Ideal.Quotient.mk (I ^ n) r
@@ -203,7 +203,7 @@ theorem quotientMap_ringEquiv_apply_quotientMap_ringEquiv_symm
           (ideal_pow_le_comap_ringEquiv_of_map_eq (I := I) e.symm
             (ideal_map_ringEquiv_symm_eq_of_map_eq (I := I) e he) n) x) =
       x := by
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | h r =>
     change Ideal.Quotient.mk (I ^ n) (e (e.symm r)) =
       Ideal.Quotient.mk (I ^ n) r

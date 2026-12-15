@@ -566,7 +566,7 @@ noncomputable def artinHasseLog_eval_dworkParameter :
             =
           Ideal.Quotient.factorPow I hMN
             (dworkParameterFiniteArtinHasseLogCoord (p := p) (K := K) N) := by
-            refine Quotient.inductionOn'
+            refine Quotient.inductionOn
               (dworkParameterFiniteArtinHasseLogCoord (p := p) (K := K) N) ?_
             intro r
             rfl
@@ -576,7 +576,7 @@ noncomputable def artinHasseLog_eval_dworkParameter :
         _ = (Ideal.quotientEquivAlgOfEq R hEqM)
             ((Ideal.quotientEquivAlgOfEq R hEqM).symm
               (dworkParameterFiniteArtinHasseLogCoord (p := p) (K := K) M)) := by
-            refine Quotient.inductionOn'
+            refine Quotient.inductionOn
               (dworkParameterFiniteArtinHasseLogCoord (p := p) (K := K) M) ?_
             intro r
             rfl
@@ -598,7 +598,7 @@ theorem artinHasseLog_eval_dworkParameter_evalₐ (N : ℕ) :
       ((Ideal.quotientEquivAlgOfEq (ValuedIntegerRing p K) hEq).symm
         (dworkParameterFiniteArtinHasseLogCoord (p := p) (K := K) N)) =
       dworkParameterFiniteArtinHasseLogCoord (p := p) (K := K) N
-  refine Quotient.inductionOn'
+  refine Quotient.inductionOn
     (dworkParameterFiniteArtinHasseLogCoord (p := p) (K := K) N) ?_
   intro r
   rfl

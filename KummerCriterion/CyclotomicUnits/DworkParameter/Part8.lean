@@ -370,10 +370,11 @@ theorem powerSeries_trunc_eval₂_neg_X_of_pow_succ_eq_zero
 
 theorem quotient_pow_zero_eq_zero (I : Ideal (ValuedIntegerRing p K))
     (x : ValuedIntegerRing p K ⧸ I ^ 0) : x = 0 := by
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro r
   exact Ideal.Quotient.eq_zero_iff_mem.mpr (by simp)
 
+set_option linter.longDeclaration false in
 theorem evalIntegralPowerSeriesMod_expMinusOne_neg_dworkParameter_eq_conjugateLambda
     (hp_two : 2 < p) (N : ℕ) :
     evalIntegralPowerSeriesMod p K (integralExpMinusOneSeries p K)
@@ -584,6 +585,7 @@ theorem evalIntegralPowerSeriesMod_expMinusOne_neg_dworkParameter_eq_conjugateLa
         _ = Ideal.Quotient.mk ((lambdaIdeal p K) ^ (M + 1))
             (valuedCyclotomicConjugateLambdaInteger p K) := rfl
 
+set_option linter.longDeclaration false in
 theorem dworkConjugateParameter_eq_neg_dworkParameter (hp_two : 2 < p) :
     dworkConjugateParameter p K = -dworkParameter p K := by
   classical

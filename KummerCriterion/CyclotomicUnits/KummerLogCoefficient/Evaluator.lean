@@ -115,7 +115,7 @@ theorem valuedLambdaQuotientDworkCoeffModP_quotientMap_cyclotomic
               (p := p) (K := K) a) (p - 1)) x) =
       (a : ZMod p) ^ (i : ℕ) *
         valuedLambdaQuotientDworkCoeffModP (p := p) (K := K) i x := by
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro x
   have hcoord :=
     dworkParameterPowerBasis_repr_dworkCompleteCyclotomicEquiv_toZMod

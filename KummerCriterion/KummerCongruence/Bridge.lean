@@ -28,6 +28,7 @@ noncomputable section
 
 namespace KummerCriterion
 
+set_option linter.longDeclaration false in
 /-- Bridge congruence (Diekmann Cor 34 / Erickson App. A.1.26).
 For `n` odd with `n ≢ -1 (mod p-1)` (i.e. `(p-1) ∤ (n+1)`),
  `B_{1, ω^n} ≡ B_{n+1}/(n+1) (mod p)`

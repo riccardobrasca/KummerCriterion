@@ -169,7 +169,7 @@ theorem normalizedCPlus_quotient_pow_two_eq_one (hp_odd : p ≠ 2) (hp_three : 3
         (CPlus (p := p) (K := K) hp_three).subgroupOf
           (normalizedCPlus (p := p) (K := K) hp_odd hp_three)) :
     x ^ 2 = 1 := by
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro x
   rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
   rw [Subgroup.mem_subgroupOf]

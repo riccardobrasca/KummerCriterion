@@ -194,6 +194,7 @@ theorem samePrimeFiniteLogProductHomogeneousGrid_add (N : ℕ)
           samePrimeFiniteLogProductHomogeneousGrid_degree_sub_eq_zero
             (p := p) (K := K) N d hd hx hy
 
+set_option linter.longDeclaration false in
 theorem samePrimeFiniteLogProductHomogeneousGrid_term_eq (N n : ℕ) (hn : n ≠ 0)
     {x y : ValuedIntegerRing p K} (hx : x ∈ lambdaIdeal p K)
     (hy : y ∈ lambdaIdeal p K)

@@ -29,6 +29,7 @@ noncomputable section
 
 namespace KummerCriterion
 
+set_option linter.longDeclaration false in
 /-- Kummer's congruence (Washington Cor 5.14 / Diekmann Cor 33). For even
 positive integers `m ≡ n (mod p-1)` with
 `(p-1) ∤ n`, `p ∤ m`, `p ∤ n`, `p ∤ (m+1)`, `p ∤ (n+1)`,

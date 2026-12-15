@@ -13,12 +13,7 @@ linter.style.header = false
 [[require]]
 name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti.git"
-rev = "93a012eae0a52377be01439ec6ced3be2477916e"
-
-[[require]]
-name = "mathlib"
-git = "https://github.com/leanprover-community/mathlib4"
-rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+rev = "414a5ac22febf8b4613e50bf57ea1d1e7caa7175"
 
 [[require]]
 name = "flt-regular"
@@ -35,6 +30,11 @@ rev = "43c98922de00e9f215d2f3fe027cd2f99873212f"
 name = "checkdecls"
 git = "https://github.com/PatrickMassot/checkdecls.git"
 rev = "master"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "a7bad5ae42e320dcf36ebf887120108d5239c727"
 
 [[lean_lib]]
 name = "KummerCriterion"

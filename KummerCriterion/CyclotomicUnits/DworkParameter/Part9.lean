@@ -711,7 +711,7 @@ noncomputable def artinHasseTail (hp_two : 2 < p) :
             =
           Ideal.Quotient.factorPow I hMN
             (dworkParameterFiniteArtinHasseTailCoord (p := p) (K := K) N) := by
-            refine Quotient.inductionOn'
+            refine Quotient.inductionOn
               (dworkParameterFiniteArtinHasseTailCoord (p := p) (K := K) N) ?_
             intro r
             rfl
@@ -721,7 +721,7 @@ noncomputable def artinHasseTail (hp_two : 2 < p) :
         _ = (Ideal.quotientEquivAlgOfEq R hEqM)
             ((Ideal.quotientEquivAlgOfEq R hEqM).symm
               (dworkParameterFiniteArtinHasseTailCoord (p := p) (K := K) M)) := by
-            refine Quotient.inductionOn'
+            refine Quotient.inductionOn
               (dworkParameterFiniteArtinHasseTailCoord (p := p) (K := K) M) ?_
             intro r
             rfl
@@ -743,7 +743,7 @@ theorem artinHasseTail_evalₐ (hp_two : 2 < p) (N : ℕ) :
       ((Ideal.quotientEquivAlgOfEq (ValuedIntegerRing p K) hEq).symm
         (dworkParameterFiniteArtinHasseTailCoord (p := p) (K := K) N)) =
       dworkParameterFiniteArtinHasseTailCoord (p := p) (K := K) N
-  refine Quotient.inductionOn'
+  refine Quotient.inductionOn
     (dworkParameterFiniteArtinHasseTailCoord (p := p) (K := K) N) ?_
   intro r
   rfl
@@ -782,7 +782,7 @@ noncomputable def artinHasseTailUnit (hp_two : 2 < p) :
             =
           Ideal.Quotient.factorPow I hMN
             (dworkParameterFiniteArtinHasseTailUnitCoord (p := p) (K := K) N) := by
-            refine Quotient.inductionOn'
+            refine Quotient.inductionOn
               (dworkParameterFiniteArtinHasseTailUnitCoord (p := p) (K := K) N) ?_
             intro r
             rfl
@@ -792,7 +792,7 @@ noncomputable def artinHasseTailUnit (hp_two : 2 < p) :
         _ = (Ideal.quotientEquivAlgOfEq R hEqM)
             ((Ideal.quotientEquivAlgOfEq R hEqM).symm
               (dworkParameterFiniteArtinHasseTailUnitCoord (p := p) (K := K) M)) := by
-            refine Quotient.inductionOn'
+            refine Quotient.inductionOn
               (dworkParameterFiniteArtinHasseTailUnitCoord (p := p) (K := K) M) ?_
             intro r
             rfl
@@ -814,7 +814,7 @@ theorem artinHasseTailUnit_evalₐ (hp_two : 2 < p) (N : ℕ) :
       ((Ideal.quotientEquivAlgOfEq (ValuedIntegerRing p K) hEq).symm
         (dworkParameterFiniteArtinHasseTailUnitCoord (p := p) (K := K) N)) =
       dworkParameterFiniteArtinHasseTailUnitCoord (p := p) (K := K) N
-  refine Quotient.inductionOn'
+  refine Quotient.inductionOn
     (dworkParameterFiniteArtinHasseTailUnitCoord (p := p) (K := K) N) ?_
   intro r
   rfl

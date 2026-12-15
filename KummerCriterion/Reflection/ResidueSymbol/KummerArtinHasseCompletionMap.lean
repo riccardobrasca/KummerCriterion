@@ -160,7 +160,7 @@ theorem lambdaRationalHeightOneSpectrum_eq_primesEquiv_symm :
     (Ideal.span ({(p : ℤ)} : Set ℤ)).map
       (Rat.IsIntegralClosure.intEquiv ℤ).symm
   ext z
-  simp [lambdaRationalPrimeIdeal, Rat.IsIntegralClosure.intEquiv,
+  simp [lambdaRationalPrimeIdeal, Rat.IsIntegralClosure.intEquiv, Ideal.map_span,
     Ideal.mem_span_singleton]
 
 theorem primesEquiv_lambdaRationalHeightOneSpectrum :

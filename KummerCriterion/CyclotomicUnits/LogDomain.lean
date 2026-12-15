@@ -315,7 +315,7 @@ noncomputable def completedLog
             =
           Ideal.Quotient.factorPow I hMN
             (completedLogCoord (p := p) (K := K) u N) := by
-            refine Quotient.inductionOn'
+            refine Quotient.inductionOn
               (completedLogCoord (p := p) (K := K) u N) ?_
             intro r
             rfl
@@ -324,7 +324,7 @@ noncomputable def completedLog
         _ = (Ideal.quotientEquivAlgOfEq R hEqM)
             ((Ideal.quotientEquivAlgOfEq R hEqM).symm
               (completedLogCoord (p := p) (K := K) u M)) := by
-            refine Quotient.inductionOn'
+            refine Quotient.inductionOn
               (completedLogCoord (p := p) (K := K) u M) ?_
             intro r
             rfl⟩
@@ -347,7 +347,7 @@ theorem completedLog_evalₐ
       ((Ideal.quotientEquivAlgOfEq (ValuedIntegerRing p K) hEq).symm
         (completedLogCoord (p := p) (K := K) u N)) =
       completedLogCoord (p := p) (K := K) u N
-  refine Quotient.inductionOn'
+  refine Quotient.inductionOn
     (completedLogCoord (p := p) (K := K) u N) ?_
   intro r
   rfl

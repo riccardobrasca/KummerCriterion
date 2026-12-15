@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.NumberTheory.Bernoulli
-public import TauCeti.RingTheory.PowerSeries.Log
+public import TauCeti.RingTheory.PowerSeries.Log.Basic
 import TauCeti.RingTheory.PowerSeries.Substitution
 import KummerCriterion.KummerCongruence.BernoulliGeneralized
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic

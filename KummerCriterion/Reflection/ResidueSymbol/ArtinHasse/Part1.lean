@@ -2,7 +2,7 @@ module
 
 public import KummerCriterion.Reflection.ResidueSymbol.DieudonneDwork.Part1
 public import Mathlib.RingTheory.PowerSeries.Exp
-import TauCeti.RingTheory.PowerSeries.Log
+import TauCeti.RingTheory.PowerSeries.Log.Basic
 import TauCeti.RingTheory.PowerSeries.Substitution
 import KummerCriterion.Reflection.ResidueSymbol.DieudonneDwork.Part2
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic

@@ -247,7 +247,7 @@ theorem quotientMap_valuedIntegerCyclotomicEquiv_factorPow
           (Conjugation.lambdaIdeal_map_valuedIntegerCyclotomicEquiv
             (p := p) (K := K) a) M)
         (Ideal.Quotient.factorPow (lambdaIdeal p K) hMN x) := by
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro x
   rfl
 

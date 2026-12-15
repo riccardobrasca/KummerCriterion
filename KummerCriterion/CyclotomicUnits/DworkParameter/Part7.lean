@@ -492,7 +492,7 @@ theorem factor_evalₐ_eq_evalₐ
           (AdicCompletion.transitionMap (lambdaIdeal p K) (ValuedIntegerRing p K) hMN
             ((AdicCompletion.eval (lambdaIdeal p K) (ValuedIntegerRing p K) N) x)) := by
         rw [← hN]
-        refine Quotient.inductionOn'
+        refine Quotient.inductionOn
           ((AdicCompletion.evalₐ (lambdaIdeal p K) N) x)
           ?_
         intro r
@@ -685,7 +685,7 @@ def evalIntegralPowerSeries
             =
           Ideal.Quotient.factorPow I hMN
             (evalIntegralPowerSeriesMod p K F x N) := by
-            refine Quotient.inductionOn' (evalIntegralPowerSeriesMod p K F x N) ?_
+            refine Quotient.inductionOn (evalIntegralPowerSeriesMod p K F x N) ?_
             intro r
             rfl
         _ = evalIntegralPowerSeriesMod p K F x M :=
@@ -693,7 +693,7 @@ def evalIntegralPowerSeries
         _ = (Ideal.quotientEquivAlgOfEq R hEqM)
             ((Ideal.quotientEquivAlgOfEq R hEqM).symm
               (evalIntegralPowerSeriesMod p K F x M)) := by
-            refine Quotient.inductionOn' (evalIntegralPowerSeriesMod p K F x M) ?_
+            refine Quotient.inductionOn (evalIntegralPowerSeriesMod p K F x M) ?_
             intro r
             rfl
       ⟩
@@ -718,7 +718,7 @@ theorem evalIntegralPowerSeries_evalₐ
       ((Ideal.quotientEquivAlgOfEq (ValuedIntegerRing p K) hEq).symm
         (evalIntegralPowerSeriesMod p K F x N)) =
       evalIntegralPowerSeriesMod p K F x N
-  refine Quotient.inductionOn' (evalIntegralPowerSeriesMod p K F x N) ?_
+  refine Quotient.inductionOn (evalIntegralPowerSeriesMod p K F x N) ?_
   intro r
   rfl
 

@@ -211,10 +211,8 @@ lemma primesOverFinsetContractionToPlus_fiber_eq_singleton_or_pair {ℓ : ℕ} [
 
 noncomputable def complexConjRat (hp_odd : p ≠ 2) : Gal(K/ℚ) := by
   letI : IsCMField K := isCMField_of_cyclotomic (p := p) (K := K) hp_odd
-  exact
-    { (complexConj K).toRingEquiv with
-      commutes' := fun q => by
-        exact map_ratCast ((complexConj K).toRingEquiv.toRingHom) q }
+  exact AlgEquiv.ofCommutes (complexConj K).toRingEquiv fun q =>
+    map_ratCast ((complexConj K).toRingEquiv.toRingHom) q
 
 @[simp] private lemma complexConjRat_apply (hp_odd : p ≠ 2) (x : K) :
     complexConjRat (p := p) (K := K) hp_odd x = complexConj K x := by

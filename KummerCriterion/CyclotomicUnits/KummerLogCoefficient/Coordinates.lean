@@ -415,7 +415,7 @@ theorem valuedLambdaQuotientDworkCoeffModP_add
     valuedLambdaQuotientDworkCoeffModP (p := p) (K := K) i (x + y) =
       valuedLambdaQuotientDworkCoeffModP (p := p) (K := K) i x +
         valuedLambdaQuotientDworkCoeffModP (p := p) (K := K) i y := by
-  refine Quotient.inductionOn₂' x y ?_
+  refine Quotient.inductionOn₂ x y ?_
   intro x y
   change dworkParameterQuotientCoeffModP (p := p) (K := K) i
       (Ideal.Quotient.mk ((dworkParameterIdeal p K) ^ (p - 1))
@@ -434,7 +434,7 @@ theorem valuedLambdaQuotientDworkCoeffModP_neg
     (x : ValuedIntegerRing p K ⧸ (lambdaIdeal p K) ^ (p - 1)) :
     valuedLambdaQuotientDworkCoeffModP (p := p) (K := K) i (-x) =
       -valuedLambdaQuotientDworkCoeffModP (p := p) (K := K) i x := by
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro x
   change dworkParameterQuotientCoeffModP (p := p) (K := K) i
       (Ideal.Quotient.mk ((dworkParameterIdeal p K) ^ (p - 1))
@@ -451,7 +451,7 @@ theorem valuedLambdaQuotientDworkCoeffModP_sub
     valuedLambdaQuotientDworkCoeffModP (p := p) (K := K) i (x - y) =
       valuedLambdaQuotientDworkCoeffModP (p := p) (K := K) i x -
         valuedLambdaQuotientDworkCoeffModP (p := p) (K := K) i y := by
-  refine Quotient.inductionOn₂' x y ?_
+  refine Quotient.inductionOn₂ x y ?_
   intro x y
   change dworkParameterQuotientCoeffModP (p := p) (K := K) i
       (Ideal.Quotient.mk ((dworkParameterIdeal p K) ^ (p - 1))
