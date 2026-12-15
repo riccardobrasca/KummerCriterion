@@ -28,7 +28,89 @@ noncomputable section
 
 namespace KummerCriterion
 
-set_option linter.longDeclaration false in
+private lemma bernoulliGen_teichmuller_pow_ingr1
+    {p : ℕ} [hp : Fact p.Prime] (hp_odd : p ≠ 2)
+    {n : ℕ} (hn_odd : Odd n) (hn_pos : 0 < n)
+    (t : ℕ) (ht_eq : t = p * n + 1) :
+    ∃ z : ℤ_[p],
+      (p : ℚ_[p]) * BernoulliGen ((teichmullerCharQp p) ^ n) 1 -
+          (∑ k ∈ Finset.range p, (k : ℚ_[p]) ^ t) =
+        (p : ℚ_[p]) ^ 2 * (z : ℚ_[p]) := by
+  have hp : Nat.Prime p := hp.out
+  have hn_ne_zero : n ≠ 0 := hn_pos.ne'
+  have hn_not_dvd : ¬ (p - 1) ∣ n := by
+    intro hdvd
+    have hp_minus_one_even : 2 ∣ (p - 1) := by
+      obtain ⟨k, _⟩ := hp.odd_of_ne_two hp_odd
+      exact ⟨k, by omega⟩
+    have h2n : 2 ∣ n := dvd_trans hp_minus_one_even hdvd
+    obtain ⟨k, hk⟩ := hn_odd
+    rw [hk] at h2n
+    omega
+  have hωQ_ne_one : (teichmullerCharQp p) ^ n ≠ 1 :=
+    teichmullerCharQp_pow_ne_one_of_not_dvd (p := p) hn_not_dvd
+  have hT006 := natCast_mul_BernoulliGen_one_of_ne_one
+    (R := ℚ_[p]) (N := p) (χ := (teichmullerCharQp p) ^ n) hωQ_ne_one
+  have hterm_mem : ∀ a : ZMod p,
+      (teichmuller p a) ^ n * (a.val : ℤ_[p]) - (a.val : ℤ_[p]) ^ t ∈
+      (IsLocalRing.maximalIdeal ℤ_[p]) ^ 2 := by
+    intro a
+    have h_mod : teichmuller p a ≡ (a.val : ℤ_[p]) ^ p
+        [SMOD (IsLocalRing.maximalIdeal ℤ_[p]) ^ 2] :=
+      SModEq.sub_mem.mpr (teichmuller_sub_pow_val_mem_pow_two (p := p) a)
+    have h_pow := h_mod.pow n
+    have h_mul := h_pow.mul (SModEq.refl (a.val : ℤ_[p]))
+    rw [SModEq.sub_mem] at h_mul
+    have h_simp : ((a.val : ℤ_[p]) ^ p) ^ n * (a.val : ℤ_[p]) =
+        (a.val : ℤ_[p]) ^ t := by
+      rw [← pow_mul, ht_eq, ← pow_succ]
+    rw [h_simp] at h_mul
+    exact h_mul
+  let S : ℤ_[p] := ∑ a : ZMod p, (teichmuller p a) ^ n * (a.val : ℤ_[p])
+  let T : ℤ_[p] := ∑ a : ZMod p, (a.val : ℤ_[p]) ^ t
+  have hST_mem : S - T ∈ (IsLocalRing.maximalIdeal ℤ_[p]) ^ 2 := by
+    change (∑ a : ZMod p, (teichmuller p a) ^ n * (a.val : ℤ_[p])) -
+        (∑ a : ZMod p, (a.val : ℤ_[p]) ^ t) ∈ _
+    rw [← Finset.sum_sub_distrib]
+    exact Ideal.sum_mem _ fun a _ => hterm_mem a
+  rw [PadicInt.maximalIdeal_eq_span_p, Ideal.span_singleton_pow,
+    Ideal.mem_span_singleton] at hST_mem
+  obtain ⟨w, hw⟩ := hST_mem
+  refine ⟨w, ?_⟩
+  have hS_coe : ((S : ℤ_[p]) : ℚ_[p]) =
+      ∑ a : ZMod p, ((teichmullerCharQp p) ^ n) a * (a.val : ℚ_[p]) := by
+    change ((∑ a : ZMod p, (teichmuller p a) ^ n * (a.val : ℤ_[p]) : ℤ_[p]) : ℚ_[p]) = _
+    rw [PadicInt.coe_sum]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [PadicInt.coe_mul, PadicInt.coe_pow, PadicInt.coe_natCast]
+    congr 1
+    rw [teichmullerCharQp_pow_eq_ringHomComp (p := p) (n := n),
+      MulChar.ringHomComp_apply, MulChar.pow_apply' _ hn_ne_zero,
+      map_pow, teichmullerChar_apply]
+    rfl
+  have hT_coe : ((T : ℤ_[p]) : ℚ_[p]) =
+      ∑ k ∈ Finset.range p, (k : ℚ_[p]) ^ t := by
+    change ((∑ a : ZMod p, (a.val : ℤ_[p]) ^ t : ℤ_[p]) : ℚ_[p]) = _
+    rw [PadicInt.coe_sum]
+    simp_rw [show ∀ a : ZMod p,
+        (((a.val : ℤ_[p]) ^ t : ℤ_[p]) : ℚ_[p]) = ((a.val : ℚ_[p]) ^ t) from
+      fun a => by rw [PadicInt.coe_pow, PadicInt.coe_natCast]]
+    refine Finset.sum_nbij (fun a => a.val) ?_ ?_ ?_ ?_
+    · intro a _; simp only [Finset.mem_range]; exact ZMod.val_lt a
+    · intros a _ b _ hab; exact ZMod.val_injective _ hab
+    · intros k hk
+      simp only [Finset.coe_univ, Set.image_univ, Set.mem_range]
+      simp only [Finset.mem_coe, Finset.mem_range] at hk
+      exact ⟨(k : ZMod p), ZMod.val_natCast_of_lt hk⟩
+    · intros a _; rfl
+  calc (p : ℚ_[p]) * BernoulliGen ((teichmullerCharQp p) ^ n) 1 -
+        (∑ k ∈ Finset.range p, (k : ℚ_[p]) ^ t)
+      = (((S : ℤ_[p]) : ℚ_[p])) - ((T : ℤ_[p]) : ℚ_[p]) := by
+        rw [hS_coe, hT_coe, hT006]
+    _ = (((S - T : ℤ_[p]) : ℚ_[p])) := by rw [PadicInt.coe_sub]
+    _ = (((p : ℤ_[p]) ^ 2 * w : ℤ_[p]) : ℚ_[p]) := by rw [hw]
+    _ = (p : ℚ_[p]) ^ 2 * (w : ℚ_[p]) := by push_cast; ring
+
 /-- Bridge congruence (Diekmann Cor 34 / Erickson App. A.1.26).
 For `n` odd with `n ≢ -1 (mod p-1)` (i.e. `(p-1) ∤ (n+1)`),
  `B_{1, ω^n} ≡ B_{n+1}/(n+1) (mod p)`
@@ -71,84 +153,8 @@ theorem bernoulliGen_teichmuller_pow_sModEq_div
         _ < p^2 := by nlinarith [hp.one_lt]
         _ < p^3 := h_p_sq_lt_p_cube
     exact absurd (Nat.le_of_dvd (Nat.succ_pos j) hdvd) (by omega)
-  have h_ingr1 : ∃ z : ℤ_[p],
-      (p : ℚ_[p]) * BernoulliGen ((teichmullerCharQp p) ^ n) 1 -
-          (∑ k ∈ Finset.range p, (k : ℚ_[p]) ^ t) =
-        (p : ℚ_[p]) ^ 2 * (z : ℚ_[p]) := by
-    have hn_ne_zero : n ≠ 0 := hn_pos.ne'
-    have hn_not_dvd : ¬ (p - 1) ∣ n := by
-      intro hdvd
-      have hp_minus_one_even : 2 ∣ (p - 1) := by
-        obtain ⟨k, _⟩ := hp.odd_of_ne_two hp_odd
-        exact ⟨k, by omega⟩
-      have h2n : 2 ∣ n := dvd_trans hp_minus_one_even hdvd
-      obtain ⟨k, hk⟩ := hn_odd
-      rw [hk] at h2n
-      omega
-    have hωQ_ne_one : (teichmullerCharQp p) ^ n ≠ 1 :=
-      teichmullerCharQp_pow_ne_one_of_not_dvd (p := p) hn_not_dvd
-    have hT006 := natCast_mul_BernoulliGen_one_of_ne_one
-      (R := ℚ_[p]) (N := p) (χ := (teichmullerCharQp p) ^ n) hωQ_ne_one
-    have hterm_mem : ∀ a : ZMod p,
-        (teichmuller p a) ^ n * (a.val : ℤ_[p]) - (a.val : ℤ_[p]) ^ t ∈
-        (IsLocalRing.maximalIdeal ℤ_[p]) ^ 2 := by
-      intro a
-      have h_mod : teichmuller p a ≡ (a.val : ℤ_[p]) ^ p
-          [SMOD (IsLocalRing.maximalIdeal ℤ_[p]) ^ 2] :=
-        SModEq.sub_mem.mpr (teichmuller_sub_pow_val_mem_pow_two (p := p) a)
-      have h_pow := h_mod.pow n
-      have h_mul := h_pow.mul (SModEq.refl (a.val : ℤ_[p]))
-      rw [SModEq.sub_mem] at h_mul
-      have h_simp : ((a.val : ℤ_[p]) ^ p) ^ n * (a.val : ℤ_[p]) =
-          (a.val : ℤ_[p]) ^ t := by
-        rw [← pow_mul, ht_def, ← pow_succ]
-      rw [h_simp] at h_mul
-      exact h_mul
-    let S : ℤ_[p] := ∑ a : ZMod p, (teichmuller p a) ^ n * (a.val : ℤ_[p])
-    let T : ℤ_[p] := ∑ a : ZMod p, (a.val : ℤ_[p]) ^ t
-    have hST_mem : S - T ∈ (IsLocalRing.maximalIdeal ℤ_[p]) ^ 2 := by
-      change (∑ a : ZMod p, (teichmuller p a) ^ n * (a.val : ℤ_[p])) -
-          (∑ a : ZMod p, (a.val : ℤ_[p]) ^ t) ∈ _
-      rw [← Finset.sum_sub_distrib]
-      exact Ideal.sum_mem _ fun a _ => hterm_mem a
-    rw [PadicInt.maximalIdeal_eq_span_p, Ideal.span_singleton_pow,
-      Ideal.mem_span_singleton] at hST_mem
-    obtain ⟨w, hw⟩ := hST_mem
-    refine ⟨w, ?_⟩
-    have hS_coe : ((S : ℤ_[p]) : ℚ_[p]) =
-        ∑ a : ZMod p, ((teichmullerCharQp p) ^ n) a * (a.val : ℚ_[p]) := by
-      change ((∑ a : ZMod p, (teichmuller p a) ^ n * (a.val : ℤ_[p]) : ℤ_[p]) : ℚ_[p]) = _
-      rw [PadicInt.coe_sum]
-      refine Finset.sum_congr rfl fun a _ => ?_
-      rw [PadicInt.coe_mul, PadicInt.coe_pow, PadicInt.coe_natCast]
-      congr 1
-      rw [teichmullerCharQp_pow_eq_ringHomComp (p := p) (n := n),
-        MulChar.ringHomComp_apply, MulChar.pow_apply' _ hn_ne_zero,
-        map_pow, teichmullerChar_apply]
-      rfl
-    have hT_coe : ((T : ℤ_[p]) : ℚ_[p]) =
-        ∑ k ∈ Finset.range p, (k : ℚ_[p]) ^ t := by
-      change ((∑ a : ZMod p, (a.val : ℤ_[p]) ^ t : ℤ_[p]) : ℚ_[p]) = _
-      rw [PadicInt.coe_sum]
-      simp_rw [show ∀ a : ZMod p,
-          (((a.val : ℤ_[p]) ^ t : ℤ_[p]) : ℚ_[p]) = ((a.val : ℚ_[p]) ^ t) from
-        fun a => by rw [PadicInt.coe_pow, PadicInt.coe_natCast]]
-      refine Finset.sum_nbij (fun a => a.val) ?_ ?_ ?_ ?_
-      · intro a _; simp only [Finset.mem_range]; exact ZMod.val_lt a
-      · intros a _ b _ hab; exact ZMod.val_injective _ hab
-      · intros k hk
-        simp only [Finset.coe_univ, Set.image_univ, Set.mem_range]
-        simp only [Finset.mem_coe, Finset.mem_range] at hk
-        exact ⟨(k : ZMod p), ZMod.val_natCast_of_lt hk⟩
-      · intros a _; rfl
-    calc (p : ℚ_[p]) * BernoulliGen ((teichmullerCharQp p) ^ n) 1 -
-          (∑ k ∈ Finset.range p, (k : ℚ_[p]) ^ t)
-        = (((S : ℤ_[p]) : ℚ_[p])) - ((T : ℤ_[p]) : ℚ_[p]) := by
-          rw [hS_coe, hT_coe, hT006]
-      _ = (((S - T : ℤ_[p]) : ℚ_[p])) := by rw [PadicInt.coe_sub]
-      _ = (((p : ℤ_[p]) ^ 2 * w : ℤ_[p]) : ℚ_[p]) := by rw [hw]
-      _ = (p : ℚ_[p]) ^ 2 * (w : ℚ_[p]) := by push_cast; ring
-  obtain ⟨z₁, hz₁⟩ := h_ingr1
+  obtain ⟨z₁, hz₁⟩ :=
+    bernoulliGen_teichmuller_pow_ingr1 (p := p) hp_odd hn_odd hn_pos t ht_def
   have h_ingr2 : ∃ z : ℤ_[p],
       (∑ k ∈ Finset.range p, (k : ℚ_[p]) ^ t) -
           (p : ℚ_[p]) * ((bernoulli t : ℚ) : ℚ_[p]) =

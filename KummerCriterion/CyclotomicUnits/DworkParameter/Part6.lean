@@ -418,7 +418,6 @@ theorem samePrimeFiniteArtinHasseLogTerm_eq_zero_of_succ_le_index
     (hr.trans (le_samePrimeArtinHasseLogTermOrder (p := p) r))
 
 set_option linter.style.longLine false in
-set_option linter.longDeclaration false in
 theorem samePrimeFiniteArtinHasseExpCoordLogHomogeneousDegreeSum_eq_logTerm_of_factorial_weighted_sub_pow_mem
     (N r : ℕ) {x : ValuedIntegerRing p K} (hx : x ∈ lambdaIdeal p K)
     (hclear :
@@ -440,6 +439,8 @@ theorem samePrimeFiniteArtinHasseExpCoordLogHomogeneousDegreeSum_eq_logTerm_of_f
   let z : ℕ → ValuedIntegerRing p K := fun n => num n - target n
   have hd_ne : d ≠ 0 := pow_ne_zero r (Fact.out : Nat.Prime p).ne_zero
   have hxd : x ^ d ∈ (lambdaIdeal p K) ^ d := Ideal.pow_mem_pow hx d
+  have hval_ne (a : {n // n ∈ Finset.Icc 1 d}) : a.val ≠ 0 :=
+    Nat.ne_zero_of_lt (Finset.mem_Icc.mp a.property).1
   have hz0 : ∀ n ∈ Finset.Icc 1 d,
       z n ∈ (lambdaIdeal p K) ^ (n.factorization p * (p - 1) + 0) := by
     intro n hnI
@@ -464,9 +465,7 @@ theorem samePrimeFiniteArtinHasseExpCoordLogHomogeneousDegreeSum_eq_logTerm_of_f
   have htransport :
       (∑ a ∈ (Finset.Icc 1 d).attach,
         samePrimeNatDivEval (p := p) (K := K) N a.val 0
-          (by
-            have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
-            exact Nat.ne_zero_of_lt ha1)
+          (hval_ne a)
           (z a.val) (hz0 a.val a.property)) = 0 :=
     samePrimeNatDivEval_Icc_sum_eq_zero_of_factorial_weighted_sum_mem_lambdaIdeal_pow
       (p := p) (K := K) (N := N) (d := d) (s := 0) (t := N + 1) z hz0
@@ -474,11 +473,9 @@ theorem samePrimeFiniteArtinHasseExpCoordLogHomogeneousDegreeSum_eq_logTerm_of_f
   have hnum0 : ∀ a : {n // n ∈ Finset.Icc 1 d},
       num a.val ∈ (lambdaIdeal p K) ^ (a.val.factorization p * (p - 1) + 0) := by
     intro a
-    have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
     have had : a.val ≤ d := (Finset.mem_Icc.mp a.property).2
     have hden : a.val.factorization p * (p - 1) ≤ d :=
-      samePrimeFiniteArtinHasse_den_exponent_le (p := p)
-        (Nat.ne_zero_of_lt ha1) had
+      samePrimeFiniteArtinHasse_den_exponent_le (p := p) (hval_ne a) had
     simpa [num] using
       Ideal.pow_le_pow_right hden
         (samePrimeFiniteArtinHasseExpCoordLogHomogeneousNumerator_mem_lambdaIdeal_pow
@@ -495,72 +492,27 @@ theorem samePrimeFiniteArtinHasseExpCoordLogHomogeneousDegreeSum_eq_logTerm_of_f
   have heval_sub :
       (∑ a ∈ (Finset.Icc 1 d).attach,
         samePrimeNatDivEval (p := p) (K := K) N a.val 0
-          (by
-            have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
-            exact Nat.ne_zero_of_lt ha1)
+          (hval_ne a)
           (z a.val) (hz0 a.val a.property))
         =
       (∑ a ∈ (Finset.Icc 1 d).attach,
         samePrimeNatDivEval (p := p) (K := K) N a.val 0
-          (by
-            have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
-            exact Nat.ne_zero_of_lt ha1)
+          (hval_ne a)
           (num a.val) (hnum0 a)) -
       (∑ a ∈ (Finset.Icc 1 d).attach,
         samePrimeNatDivEval (p := p) (K := K) N a.val 0
-          (by
-            have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
-            exact Nat.ne_zero_of_lt ha1)
+          (hval_ne a)
           (target a.val) (htarget0 a)) := by
     rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl ?_
     intro a _ha
-    have han : a.val ≠ 0 := by
-      have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
-      exact Nat.ne_zero_of_lt ha1
-    have hneg : -target a.val ∈
-        (lambdaIdeal p K) ^ (a.val.factorization p * (p - 1) + 0) :=
-      ((lambdaIdeal p K) ^ (a.val.factorization p * (p - 1) + 0)).neg_mem (htarget0 a)
-    have hz_add : z a.val = num a.val + -target a.val := by
-      simp [z, sub_eq_add_neg]
-    have hz_add_mem :
-        num a.val + -target a.val ∈
-          (lambdaIdeal p K) ^ (a.val.factorization p * (p - 1) + 0) := by
-      simpa [← hz_add] using hz0 a.val a.property
-    have hadd :
-        samePrimeNatDivEval (p := p) (K := K) N a.val 0 han
-            (num a.val + -target a.val) hz_add_mem =
-          samePrimeNatDivEval (p := p) (K := K) N a.val 0 han
-              (num a.val) (hnum0 a) +
-            samePrimeNatDivEval (p := p) (K := K) N a.val 0 han
-              (-target a.val) hneg :=
-      samePrimeNatDivEval_add (p := p) (K := K) (N := N)
-        (n := a.val) (s := 0) han (hnum0 a) hneg hz_add_mem
-    calc
-      samePrimeNatDivEval (p := p) (K := K) N a.val 0 han (z a.val) (hz0 a.val a.property)
-          =
-        samePrimeNatDivEval (p := p) (K := K) N a.val 0 han
-          (num a.val + -target a.val) hz_add_mem :=
-          samePrimeNatDivEval_eq_of_eq (p := p) (K := K) han hz_add
-            (hz0 a.val a.property) hz_add_mem
-      _ =
-        samePrimeNatDivEval (p := p) (K := K) N a.val 0 han
-            (num a.val) (hnum0 a) +
-          samePrimeNatDivEval (p := p) (K := K) N a.val 0 han
-            (-target a.val) hneg := hadd
-      _ =
-        samePrimeNatDivEval (p := p) (K := K) N a.val 0 han
-            (num a.val) (hnum0 a) -
-          samePrimeNatDivEval (p := p) (K := K) N a.val 0 han
-            (target a.val) (htarget0 a) := by
-          rw [samePrimeNatDivEval_neg (p := p) (K := K) han (htarget0 a) hneg]
-          ring
+    have han : a.val ≠ 0 := hval_ne a
+    exact samePrimeNatDivEval_sub (p := p) (K := K) (N := N)
+      (n := a.val) (s := 0) han (hnum0 a) (htarget0 a) (hz0 a.val a.property)
   have htarget_sum :
       (∑ a ∈ (Finset.Icc 1 d).attach,
         samePrimeNatDivEval (p := p) (K := K) N a.val 0
-          (by
-            have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
-            exact Nat.ne_zero_of_lt ha1)
+          (hval_ne a)
           (target a.val) (htarget0 a)) =
         samePrimeFiniteArtinHasseLogTerm (p := p) (K := K) N r x hx := by
     let a0 : {n // n ∈ Finset.Icc 1 d} := ⟨d, Finset.mem_Icc.mpr ⟨by
@@ -569,9 +521,7 @@ theorem samePrimeFiniteArtinHasseExpCoordLogHomogeneousDegreeSum_eq_logTerm_of_f
     let targetEval : {n // n ∈ Finset.Icc 1 d} →
         ValuedIntegerRing p K ⧸ (lambdaIdeal p K) ^ (N + 1) := fun a =>
       samePrimeNatDivEval (p := p) (K := K) N a.val 0
-        (by
-          have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
-          exact Nat.ne_zero_of_lt ha1)
+        (hval_ne a)
         (target a.val) (htarget0 a)
     change (∑ a ∈ (Finset.Icc 1 d).attach, targetEval a) =
       samePrimeFiniteArtinHasseLogTerm (p := p) (K := K) N r x hx
@@ -581,9 +531,7 @@ theorem samePrimeFiniteArtinHasseExpCoordLogHomogeneousDegreeSum_eq_logTerm_of_f
           (a := a0) (f := targetEval) ?zero ?not_mem
         · intro a _ha hne
           dsimp [targetEval]
-          have han : a.val ≠ 0 := by
-            have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
-            exact Nat.ne_zero_of_lt ha1
+          have han : a.val ≠ 0 := hval_ne a
           have ha_ne : a.val ≠ d := fun ha =>
             hne (Subtype.ext ha)
           have htarget_zero : target a.val = 0 := by
@@ -594,9 +542,7 @@ theorem samePrimeFiniteArtinHasseExpCoordLogHomogeneousDegreeSum_eq_logTerm_of_f
             zero_mem _
           calc
             samePrimeNatDivEval (p := p) (K := K) N a.val 0
-                (by
-                  have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
-                  exact Nat.ne_zero_of_lt ha1)
+                (hval_ne a)
                 (target a.val) (htarget0 a)
                 =
               samePrimeNatDivEval (p := p) (K := K) N a.val 0 han 0 hzero :=
@@ -616,9 +562,7 @@ theorem samePrimeFiniteArtinHasseExpCoordLogHomogeneousDegreeSum_eq_logTerm_of_f
           Ideal.pow_le_pow_right hden hxd
         calc
           samePrimeNatDivEval (p := p) (K := K) N a0.val 0
-              (by
-                have ha1 : 1 ≤ a0.val := (Finset.mem_Icc.mp a0.property).1
-                exact Nat.ne_zero_of_lt ha1)
+              (hval_ne a0)
               (target a0.val) (htarget0 a0)
               =
             samePrimeNatDivEval (p := p) (K := K) N d 0 hd_ne (x ^ d) htarget0_d :=
@@ -634,9 +578,7 @@ theorem samePrimeFiniteArtinHasseExpCoordLogHomogeneousDegreeSum_eq_logTerm_of_f
           (p := p) (K := K) N d x hx =
       (∑ a ∈ (Finset.Icc 1 d).attach,
         samePrimeNatDivEval (p := p) (K := K) N a.val 0
-          (by
-            have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
-            exact Nat.ne_zero_of_lt ha1)
+          (hval_ne a)
           (num a.val) (hnum0 a)) := by
     simpa [num] using
       samePrimeFiniteArtinHasseExpCoordLogHomogeneousDegreeSum_eq_eval_sum
@@ -649,23 +591,17 @@ theorem samePrimeFiniteArtinHasseExpCoordLogHomogeneousDegreeSum_eq_logTerm_of_f
         =
       (∑ a ∈ (Finset.Icc 1 d).attach,
         samePrimeNatDivEval (p := p) (K := K) N a.val 0
-          (by
-            have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
-            exact Nat.ne_zero_of_lt ha1)
+          (hval_ne a)
           (num a.val) (hnum0 a)) -
       (∑ a ∈ (Finset.Icc 1 d).attach,
         samePrimeNatDivEval (p := p) (K := K) N a.val 0
-          (by
-            have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
-            exact Nat.ne_zero_of_lt ha1)
+          (hval_ne a)
           (target a.val) (htarget0 a)) := by
         rw [hdegree, htarget_sum]
     _ =
       ∑ a ∈ (Finset.Icc 1 d).attach,
         samePrimeNatDivEval (p := p) (K := K) N a.val 0
-          (by
-            have ha1 : 1 ≤ a.val := (Finset.mem_Icc.mp a.property).1
-            exact Nat.ne_zero_of_lt ha1)
+          (hval_ne a)
           (z a.val) (hz0 a.val a.property) := by
         rw [heval_sub]
     _ = 0 := htransport

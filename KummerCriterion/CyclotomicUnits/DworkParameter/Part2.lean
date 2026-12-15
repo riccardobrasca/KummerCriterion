@@ -207,6 +207,25 @@ theorem samePrimeNatDivEval_neg {N n s : ℕ} (hn : n ≠ 0)
   rw [map_neg]
   ring
 
+theorem samePrimeNatDivEval_sub {N n s : ℕ} (hn : n ≠ 0)
+    {z₁ z₂ : ValuedIntegerRing p K}
+    (hz₁ : z₁ ∈ (lambdaIdeal p K) ^ (n.factorization p * (p - 1) + s))
+    (hz₂ : z₂ ∈ (lambdaIdeal p K) ^ (n.factorization p * (p - 1) + s))
+    (hz₁₂ : z₁ - z₂ ∈
+      (lambdaIdeal p K) ^ (n.factorization p * (p - 1) + s)) :
+    samePrimeNatDivEval (p := p) (K := K) N n s hn (z₁ - z₂) hz₁₂ =
+      samePrimeNatDivEval (p := p) (K := K) N n s hn z₁ hz₁ -
+        samePrimeNatDivEval (p := p) (K := K) N n s hn z₂ hz₂ := by
+  have hneg : -z₂ ∈ (lambdaIdeal p K) ^ (n.factorization p * (p - 1) + s) :=
+    ((lambdaIdeal p K) ^ _).neg_mem hz₂
+  have hsum : z₁ + -z₂ ∈ (lambdaIdeal p K) ^ (n.factorization p * (p - 1) + s) := by
+    simpa [sub_eq_add_neg] using hz₁₂
+  have hadd := samePrimeNatDivEval_add (p := p) (K := K) (N := N)
+    (n := n) (s := s) hn hz₁ hneg hsum
+  rw [samePrimeNatDivEval_neg (p := p) (K := K) (N := N)
+    (n := n) (s := s) hn hz₂ hneg] at hadd
+  simpa [sub_eq_add_neg] using hadd
+
 theorem samePrimeNatDivEval_mul_left {N n s : ℕ} (hn : n ≠ 0)
     (r : ValuedIntegerRing p K) {z : ValuedIntegerRing p K}
     (hz : z ∈ (lambdaIdeal p K) ^ (n.factorization p * (p - 1) + s))

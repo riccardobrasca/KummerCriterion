@@ -29,7 +29,125 @@ noncomputable section
 
 namespace KummerCriterion
 
-set_option linter.longDeclaration false in
+private lemma kummer_qp_finish
+    {p m n : ℕ} [hp : Fact p.Prime]
+    (hm_pos : 0 < m) (hn_pos : 0 < n)
+    (Am An Am1 An1 SmZ SnZ mInv nInv AmInv AnInv E z_m z_n : ℤ_[p])
+    (hmInv_mul : ((m : ℕ) : ℤ_[p]) * mInv = 1)
+    (hnInv_mul : ((n : ℕ) : ℤ_[p]) * nInv = 1)
+    (hAmInv_mul : (Am - 1) * AmInv = 1)
+    (hAnInv_mul : (An - 1) * AnInv = 1)
+    (hE_eq : (An - 1) * Am1 * SmZ - (Am - 1) * An1 * SnZ = (p : ℤ_[p]) * E)
+    (hz_m : ((Am : ℚ_[p]) - 1) * ((bernoulli m : ℚ) : ℚ_[p]) -
+        ((m : ℕ) : ℚ_[p]) * (Am1 : ℚ_[p]) * (SmZ : ℚ_[p]) =
+      (p : ℚ_[p]) * (z_m : ℚ_[p]))
+    (hz_n : ((An : ℚ_[p]) - 1) * ((bernoulli n : ℚ) : ℚ_[p]) -
+        ((n : ℕ) : ℚ_[p]) * (An1 : ℚ_[p]) * (SnZ : ℚ_[p]) =
+      (p : ℚ_[p]) * (z_n : ℚ_[p])) :
+    ∃ z : ℤ_[p],
+      (((bernoulli m : ℚ) / m : ℚ) : ℚ_[p]) -
+          (((bernoulli n : ℚ) / n : ℚ) : ℚ_[p]) =
+        (p : ℚ_[p]) * (z : ℚ_[p]) := by
+  refine ⟨AmInv * AnInv * E + AmInv * mInv * z_m - AnInv * nInv * z_n, ?_⟩
+  set Am_Q : ℚ_[p] := (Am : ℚ_[p]) with hAm_Q_def
+  set An_Q : ℚ_[p] := (An : ℚ_[p]) with hAn_Q_def
+  set Am1_Q : ℚ_[p] := (Am1 : ℚ_[p]) with hAm1_Q_def
+  set An1_Q : ℚ_[p] := (An1 : ℚ_[p]) with hAn1_Q_def
+  set Sm_Q : ℚ_[p] := (SmZ : ℚ_[p]) with hSm_Q_def
+  set Sn_Q : ℚ_[p] := (SnZ : ℚ_[p]) with hSn_Q_def
+  set mQ : ℚ_[p] := ((m : ℕ) : ℚ_[p]) with hmQ_def
+  set nQ : ℚ_[p] := ((n : ℕ) : ℚ_[p]) with hnQ_def
+  set Bm_Q : ℚ_[p] := ((bernoulli m : ℚ) : ℚ_[p]) with hBm_Q_def
+  set Bn_Q : ℚ_[p] := ((bernoulli n : ℚ) : ℚ_[p]) with hBn_Q_def
+  have hmQ_ne : mQ ≠ 0 := Nat.cast_ne_zero.mpr hm_pos.ne'
+  have hnQ_ne : nQ ≠ 0 := Nat.cast_ne_zero.mpr hn_pos.ne'
+  set Bm_div : ℚ_[p] := (((bernoulli m : ℚ) / m : ℚ) : ℚ_[p]) with hBm_div_def
+  set Bn_div : ℚ_[p] := (((bernoulli n : ℚ) / n : ℚ) : ℚ_[p]) with hBn_div_def
+  have h_mBm : mQ * Bm_div = Bm_Q := by
+    rw [hBm_div_def, hmQ_def, hBm_Q_def]; push_cast
+    rw [mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr hm_pos.ne' : ((m : ℕ) : ℚ_[p]) ≠ 0)]
+  have h_nBn : nQ * Bn_div = Bn_Q := by
+    rw [hBn_div_def, hnQ_def, hBn_Q_def]; push_cast
+    rw [mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr hn_pos.ne' : ((n : ℕ) : ℚ_[p]) ≠ 0)]
+  have hz_m_Q :
+      (Am_Q - 1) * Bm_Q - mQ * Am1_Q * Sm_Q = (p : ℚ_[p]) * (z_m : ℚ_[p]) := by
+    rw [hAm_Q_def, hAm1_Q_def, hBm_Q_def, hmQ_def, hSm_Q_def]
+    exact hz_m
+  have hz_n_Q :
+      (An_Q - 1) * Bn_Q - nQ * An1_Q * Sn_Q = (p : ℚ_[p]) * (z_n : ℚ_[p]) := by
+    rw [hAn_Q_def, hAn1_Q_def, hBn_Q_def, hnQ_def, hSn_Q_def]
+    exact hz_n
+  have hE_eq_Q : (An_Q - 1) * Am1_Q * Sm_Q - (Am_Q - 1) * An1_Q * Sn_Q =
+      (p : ℚ_[p]) * ((E : ℤ_[p]) : ℚ_[p]) := by
+    have := congrArg (fun x : ℤ_[p] => (x : ℚ_[p])) hE_eq
+    rw [hAm_Q_def, hAn_Q_def, hAm1_Q_def, hAn1_Q_def, hSm_Q_def, hSn_Q_def]
+    push_cast at this ⊢
+    linear_combination this
+  have h_mQ_mInv : mQ * ((mInv : ℤ_[p]) : ℚ_[p]) = 1 := by
+    rw [hmQ_def]; simpa using congrArg (fun x : ℤ_[p] => (x : ℚ_[p])) hmInv_mul
+  have h_nQ_nInv : nQ * ((nInv : ℤ_[p]) : ℚ_[p]) = 1 := by
+    rw [hnQ_def]; simpa using congrArg (fun x : ℤ_[p] => (x : ℚ_[p])) hnInv_mul
+  have h_Am_AmInv : (Am_Q - 1) * ((AmInv : ℤ_[p]) : ℚ_[p]) = 1 := by
+    have := congrArg (fun x : ℤ_[p] => (x : ℚ_[p])) hAmInv_mul
+    rw [hAm_Q_def]; push_cast at this; exact this
+  have h_An_AnInv : (An_Q - 1) * ((AnInv : ℤ_[p]) : ℚ_[p]) = 1 := by
+    have := congrArg (fun x : ℤ_[p] => (x : ℚ_[p])) hAnInv_mul
+    rw [hAn_Q_def]; push_cast at this; exact this
+  set AmInv_Q : ℚ_[p] := ((AmInv : ℤ_[p]) : ℚ_[p]) with hAmInv_Q_def
+  set AnInv_Q : ℚ_[p] := ((AnInv : ℤ_[p]) : ℚ_[p]) with hAnInv_Q_def
+  set mInv_Q : ℚ_[p] := ((mInv : ℤ_[p]) : ℚ_[p]) with hmInv_Q_def
+  set nInv_Q : ℚ_[p] := ((nInv : ℤ_[p]) : ℚ_[p]) with hnInv_Q_def
+  set z_m_Q : ℚ_[p] := ((z_m : ℤ_[p]) : ℚ_[p]) with hz_m_Q_def
+  set z_n_Q : ℚ_[p] := ((z_n : ℤ_[p]) : ℚ_[p]) with hz_n_Q_def
+  set E_Q : ℚ_[p] := ((E : ℤ_[p]) : ℚ_[p]) with hE_Q_def
+  have h_witness_eq : ((((AmInv * AnInv * E + AmInv * mInv * z_m -
+      AnInv * nInv * z_n : ℤ_[p]) : ℚ_[p]))) =
+      AmInv_Q * AnInv_Q * E_Q + AmInv_Q * mInv_Q * z_m_Q - AnInv_Q * nInv_Q * z_n_Q := by
+    rw [hAmInv_Q_def, hAnInv_Q_def, hmInv_Q_def, hnInv_Q_def, hz_m_Q_def, hz_n_Q_def, hE_Q_def]
+    push_cast; ring
+  rw [h_witness_eq]
+  have h_Am_sub_one_ne : Am_Q - 1 ≠ 0 := fun h0 => one_ne_zero <| by
+    rw [← h_Am_AmInv, h0, zero_mul]
+  have h_An_sub_one_ne : An_Q - 1 ≠ 0 := fun h0 => one_ne_zero <| by
+    rw [← h_An_AnInv, h0, zero_mul]
+  have h_key : (Am_Q - 1) * (An_Q - 1) * mQ * nQ * (Bm_div - Bn_div) =
+      (Am_Q - 1) * (An_Q - 1) * mQ * nQ * ((p : ℚ_[p]) *
+        (AmInv_Q * AnInv_Q * E_Q + AmInv_Q * mInv_Q * z_m_Q - AnInv_Q * nInv_Q * z_n_Q)) := by
+    have h_lhs :
+        (Am_Q - 1) * (An_Q - 1) * mQ * nQ * (Bm_div - Bn_div) =
+        (An_Q - 1) * nQ * ((Am_Q - 1) * (mQ * Bm_div)) -
+          (Am_Q - 1) * mQ * ((An_Q - 1) * (nQ * Bn_div)) := by ring
+    rw [h_lhs, h_mBm, h_nBn]
+    have h_Bm_expand : (Am_Q - 1) * Bm_Q = mQ * Am1_Q * Sm_Q + (p : ℚ_[p]) * z_m_Q := by
+      rw [hz_m_Q_def]; linear_combination hz_m_Q
+    have h_Bn_expand : (An_Q - 1) * Bn_Q = nQ * An1_Q * Sn_Q + (p : ℚ_[p]) * z_n_Q := by
+      rw [hz_n_Q_def]; linear_combination hz_n_Q
+    rw [h_Bm_expand, h_Bn_expand]
+    have h_E_expand : (An_Q - 1) * nQ * (mQ * Am1_Q * Sm_Q) -
+        (Am_Q - 1) * mQ * (nQ * An1_Q * Sn_Q) =
+        mQ * nQ * ((An_Q - 1) * Am1_Q * Sm_Q - (Am_Q - 1) * An1_Q * Sn_Q) := by ring
+    rw [show (An_Q - 1) * nQ * (mQ * Am1_Q * Sm_Q + (p : ℚ_[p]) * z_m_Q) -
+        (Am_Q - 1) * mQ * (nQ * An1_Q * Sn_Q + (p : ℚ_[p]) * z_n_Q) =
+        ((An_Q - 1) * nQ * (mQ * Am1_Q * Sm_Q) -
+          (Am_Q - 1) * mQ * (nQ * An1_Q * Sn_Q)) +
+        ((p : ℚ_[p]) * ((An_Q - 1) * nQ * z_m_Q - (Am_Q - 1) * mQ * z_n_Q)) from
+      by ring, h_E_expand, hE_eq_Q]
+    have h_rhs_goal :
+        (Am_Q - 1) * (An_Q - 1) * mQ * nQ * ((p : ℚ_[p]) *
+          (AmInv_Q * AnInv_Q * E_Q + AmInv_Q * mInv_Q * z_m_Q -
+            AnInv_Q * nInv_Q * z_n_Q)) =
+        (p : ℚ_[p]) * (((Am_Q - 1) * AmInv_Q) * ((An_Q - 1) * AnInv_Q) * mQ * nQ * E_Q) +
+        (p : ℚ_[p]) * ((An_Q - 1) * ((Am_Q - 1) * AmInv_Q) *
+          (mQ * mInv_Q) * nQ * z_m_Q) -
+        (p : ℚ_[p]) * ((Am_Q - 1) * ((An_Q - 1) * AnInv_Q) *
+          (nQ * nInv_Q) * mQ * z_n_Q) := by
+      rw [hAmInv_Q_def, hAnInv_Q_def, hmInv_Q_def, hnInv_Q_def]; ring
+    rw [h_rhs_goal, h_Am_AmInv, h_An_AnInv, h_mQ_mInv, h_nQ_nInv]
+    ring
+  have h_cancel_ne : (Am_Q - 1) * (An_Q - 1) * mQ * nQ ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (mul_ne_zero h_Am_sub_one_ne h_An_sub_one_ne) hmQ_ne) hnQ_ne
+  exact mul_left_cancel₀ h_cancel_ne h_key
+
 /-- Kummer's congruence (Washington Cor 5.14 / Diekmann Cor 33). For even
 positive integers `m ≡ n (mod p-1)` with
 `(p-1) ∤ n`, `p ∤ m`, `p ∤ n`, `p ∤ (m+1)`, `p ∤ (n+1)`,
@@ -183,110 +301,24 @@ theorem bernoulli_div_sModEq_of_modEq
     have h_SnZ_eq : SnZ = SmZ - (p : ℤ_[p]) * d_S := by linear_combination -hd_S
     rw [hE_def, h_An_eq, h_An1_eq, h_SnZ_eq]
     ring
-  refine ⟨AmInv * AnInv * E + AmInv * mInv * z_m - AnInv * nInv * z_n, ?_⟩
-  set Am_Q : ℚ_[p] := (Am : ℚ_[p]) with hAm_Q_def
-  set An_Q : ℚ_[p] := (An : ℚ_[p]) with hAn_Q_def
-  set Am1_Q : ℚ_[p] := (Am1 : ℚ_[p]) with hAm1_Q_def
-  set An1_Q : ℚ_[p] := (An1 : ℚ_[p]) with hAn1_Q_def
-  set Sm_Q : ℚ_[p] := (SmZ : ℚ_[p]) with hSm_Q_def
-  set Sn_Q : ℚ_[p] := (SnZ : ℚ_[p]) with hSn_Q_def
-  set mQ : ℚ_[p] := ((m : ℕ) : ℚ_[p]) with hmQ_def
-  set nQ : ℚ_[p] := ((n : ℕ) : ℚ_[p]) with hnQ_def
-  set Bm_Q : ℚ_[p] := ((bernoulli m : ℚ) : ℚ_[p]) with hBm_Q_def
-  set Bn_Q : ℚ_[p] := ((bernoulli n : ℚ) : ℚ_[p]) with hBn_Q_def
-  have hmQ_ne : mQ ≠ 0 := Nat.cast_ne_zero.mpr hm_pos.ne'
-  have hnQ_ne : nQ ≠ 0 := Nat.cast_ne_zero.mpr hn_pos.ne'
-  set Bm_div : ℚ_[p] := (((bernoulli m : ℚ) / m : ℚ) : ℚ_[p]) with hBm_div_def
-  set Bn_div : ℚ_[p] := (((bernoulli n : ℚ) / n : ℚ) : ℚ_[p]) with hBn_div_def
-  have h_mBm : mQ * Bm_div = Bm_Q := by
-    rw [hBm_div_def, hmQ_def, hBm_Q_def]; push_cast
-    rw [mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr hm_pos.ne' : ((m : ℕ) : ℚ_[p]) ≠ 0)]
-  have h_nBn : nQ * Bn_div = Bn_Q := by
-    rw [hBn_div_def, hnQ_def, hBn_Q_def]; push_cast
-    rw [mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr hn_pos.ne' : ((n : ℕ) : ℚ_[p]) ≠ 0)]
-  have h_Sm_cast :
-      ((∑ j ∈ Finset.range p, j ^ (m - 1) * (j * a / p) : ℕ) : ℚ_[p]) = Sm_Q := by
-    rw [hSm_Q_def, hSmZ_def, hSm_def, PadicInt.coe_natCast]
-  have h_Sn_cast :
-      ((∑ j ∈ Finset.range p, j ^ (n - 1) * (j * a / p) : ℕ) : ℚ_[p]) = Sn_Q := by
-    rw [hSn_Q_def, hSnZ_def, hSn_def, PadicInt.coe_natCast]
-  have hz_m_Q : (Am_Q - 1) * Bm_Q - mQ * Am1_Q * Sm_Q = (p : ℚ_[p]) * (z_m : ℚ_[p]) := by
-    have := hz_m
-    rw [hAm_Q_def, hAm1_Q_def, hAm_def, hAm1_def, hBm_Q_def, hmQ_def]
-    rw [h_Sm_cast] at this; convert! this using 2
-  have hz_n_Q : (An_Q - 1) * Bn_Q - nQ * An1_Q * Sn_Q = (p : ℚ_[p]) * (z_n : ℚ_[p]) := by
-    have := hz_n
-    rw [hAn_Q_def, hAn1_Q_def, hAn_def, hAn1_def, hBn_Q_def, hnQ_def]
-    rw [h_Sn_cast] at this; convert! this using 2
-  have hE_eq_Q : (An_Q - 1) * Am1_Q * Sm_Q - (Am_Q - 1) * An1_Q * Sn_Q =
-      (p : ℚ_[p]) * ((E : ℤ_[p]) : ℚ_[p]) := by
-    have := congrArg (fun x : ℤ_[p] => (x : ℚ_[p])) hE_eq
-    rw [hAm_Q_def, hAn_Q_def, hAm1_Q_def, hAn1_Q_def, hSm_Q_def, hSn_Q_def]
-    push_cast at this ⊢
-    linear_combination this
-  have h_mQ_mInv : mQ * ((mInv : ℤ_[p]) : ℚ_[p]) = 1 := by
-    rw [hmQ_def]; simpa using congrArg (fun x : ℤ_[p] => (x : ℚ_[p])) hmInv_mul
-  have h_nQ_nInv : nQ * ((nInv : ℤ_[p]) : ℚ_[p]) = 1 := by
-    rw [hnQ_def]; simpa using congrArg (fun x : ℤ_[p] => (x : ℚ_[p])) hnInv_mul
-  have h_Am_AmInv : (Am_Q - 1) * ((AmInv : ℤ_[p]) : ℚ_[p]) = 1 := by
-    have := congrArg (fun x : ℤ_[p] => (x : ℚ_[p])) hAmInv_mul
-    rw [hAm_Q_def]; push_cast at this; exact this
-  have h_An_AnInv : (An_Q - 1) * ((AnInv : ℤ_[p]) : ℚ_[p]) = 1 := by
-    have := congrArg (fun x : ℤ_[p] => (x : ℚ_[p])) hAnInv_mul
-    rw [hAn_Q_def]; push_cast at this; exact this
-  set AmInv_Q : ℚ_[p] := ((AmInv : ℤ_[p]) : ℚ_[p]) with hAmInv_Q_def
-  set AnInv_Q : ℚ_[p] := ((AnInv : ℤ_[p]) : ℚ_[p]) with hAnInv_Q_def
-  set mInv_Q : ℚ_[p] := ((mInv : ℤ_[p]) : ℚ_[p]) with hmInv_Q_def
-  set nInv_Q : ℚ_[p] := ((nInv : ℤ_[p]) : ℚ_[p]) with hnInv_Q_def
-  set z_m_Q : ℚ_[p] := ((z_m : ℤ_[p]) : ℚ_[p]) with hz_m_Q_def
-  set z_n_Q : ℚ_[p] := ((z_n : ℤ_[p]) : ℚ_[p]) with hz_n_Q_def
-  set E_Q : ℚ_[p] := ((E : ℤ_[p]) : ℚ_[p]) with hE_Q_def
-  have h_witness_eq : ((((AmInv * AnInv * E + AmInv * mInv * z_m -
-      AnInv * nInv * z_n : ℤ_[p]) : ℚ_[p]))) =
-      AmInv_Q * AnInv_Q * E_Q + AmInv_Q * mInv_Q * z_m_Q - AnInv_Q * nInv_Q * z_n_Q := by
-    rw [hAmInv_Q_def, hAnInv_Q_def, hmInv_Q_def, hnInv_Q_def, hz_m_Q_def, hz_n_Q_def, hE_Q_def]
-    push_cast; ring
-  rw [h_witness_eq]
-  have h_Am_sub_one_ne : Am_Q - 1 ≠ 0 := fun h0 => one_ne_zero <| by
-    rw [← h_Am_AmInv, h0, zero_mul]
-  have h_An_sub_one_ne : An_Q - 1 ≠ 0 := fun h0 => one_ne_zero <| by
-    rw [← h_An_AnInv, h0, zero_mul]
-  have h_key : (Am_Q - 1) * (An_Q - 1) * mQ * nQ * (Bm_div - Bn_div) =
-      (Am_Q - 1) * (An_Q - 1) * mQ * nQ * ((p : ℚ_[p]) *
-        (AmInv_Q * AnInv_Q * E_Q + AmInv_Q * mInv_Q * z_m_Q - AnInv_Q * nInv_Q * z_n_Q)) := by
-    have h_lhs :
-        (Am_Q - 1) * (An_Q - 1) * mQ * nQ * (Bm_div - Bn_div) =
-        (An_Q - 1) * nQ * ((Am_Q - 1) * (mQ * Bm_div)) -
-          (Am_Q - 1) * mQ * ((An_Q - 1) * (nQ * Bn_div)) := by ring
-    rw [h_lhs, h_mBm, h_nBn]
-    have h_Bm_expand : (Am_Q - 1) * Bm_Q = mQ * Am1_Q * Sm_Q + (p : ℚ_[p]) * z_m_Q := by
-      rw [hz_m_Q_def]; linear_combination hz_m_Q
-    have h_Bn_expand : (An_Q - 1) * Bn_Q = nQ * An1_Q * Sn_Q + (p : ℚ_[p]) * z_n_Q := by
-      rw [hz_n_Q_def]; linear_combination hz_n_Q
-    rw [h_Bm_expand, h_Bn_expand]
-    have h_E_expand : (An_Q - 1) * nQ * (mQ * Am1_Q * Sm_Q) -
-        (Am_Q - 1) * mQ * (nQ * An1_Q * Sn_Q) =
-        mQ * nQ * ((An_Q - 1) * Am1_Q * Sm_Q - (Am_Q - 1) * An1_Q * Sn_Q) := by ring
-    rw [show (An_Q - 1) * nQ * (mQ * Am1_Q * Sm_Q + (p : ℚ_[p]) * z_m_Q) -
-        (Am_Q - 1) * mQ * (nQ * An1_Q * Sn_Q + (p : ℚ_[p]) * z_n_Q) =
-        ((An_Q - 1) * nQ * (mQ * Am1_Q * Sm_Q) -
-          (Am_Q - 1) * mQ * (nQ * An1_Q * Sn_Q)) +
-        ((p : ℚ_[p]) * ((An_Q - 1) * nQ * z_m_Q - (Am_Q - 1) * mQ * z_n_Q)) from
-      by ring, h_E_expand, hE_eq_Q]
-    have h_rhs_goal :
-        (Am_Q - 1) * (An_Q - 1) * mQ * nQ * ((p : ℚ_[p]) *
-          (AmInv_Q * AnInv_Q * E_Q + AmInv_Q * mInv_Q * z_m_Q -
-            AnInv_Q * nInv_Q * z_n_Q)) =
-        (p : ℚ_[p]) * (((Am_Q - 1) * AmInv_Q) * ((An_Q - 1) * AnInv_Q) * mQ * nQ * E_Q) +
-        (p : ℚ_[p]) * ((An_Q - 1) * ((Am_Q - 1) * AmInv_Q) *
-          (mQ * mInv_Q) * nQ * z_m_Q) -
-        (p : ℚ_[p]) * ((Am_Q - 1) * ((An_Q - 1) * AnInv_Q) *
-          (nQ * nInv_Q) * mQ * z_n_Q) := by
-      rw [hAmInv_Q_def, hAnInv_Q_def, hmInv_Q_def, hnInv_Q_def]; ring
-    rw [h_rhs_goal, h_Am_AmInv, h_An_AnInv, h_mQ_mInv, h_nQ_nInv]
-    ring
-  have h_cancel_ne : (Am_Q - 1) * (An_Q - 1) * mQ * nQ ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero h_Am_sub_one_ne h_An_sub_one_ne) hmQ_ne) hnQ_ne
-  exact mul_left_cancel₀ h_cancel_ne h_key
+  have hz_m_int : ((Am : ℚ_[p]) - 1) * ((bernoulli m : ℚ) : ℚ_[p]) -
+      ((m : ℕ) : ℚ_[p]) * (Am1 : ℚ_[p]) * (SmZ : ℚ_[p]) =
+      (p : ℚ_[p]) * (z_m : ℚ_[p]) := by
+    have h := hz_m
+    rw [hSm_def] at h
+    simp only [hAm_def, hAm1_def, hSmZ_def, hSm_def] at h ⊢
+    push_cast at h ⊢
+    simpa using h
+  have hz_n_int : ((An : ℚ_[p]) - 1) * ((bernoulli n : ℚ) : ℚ_[p]) -
+      ((n : ℕ) : ℚ_[p]) * (An1 : ℚ_[p]) * (SnZ : ℚ_[p]) =
+      (p : ℚ_[p]) * (z_n : ℚ_[p]) := by
+    have h := hz_n
+    rw [hSn_def] at h
+    simp only [hAn_def, hAn1_def, hSnZ_def, hSn_def] at h ⊢
+    push_cast at h ⊢
+    simpa using h
+  exact kummer_qp_finish (p := p) hm_pos hn_pos Am An Am1 An1 SmZ SnZ
+    mInv nInv AmInv AnInv E z_m z_n hmInv_mul hnInv_mul hAmInv_mul hAnInv_mul
+    hE_eq hz_m_int hz_n_int
 
 end KummerCriterion

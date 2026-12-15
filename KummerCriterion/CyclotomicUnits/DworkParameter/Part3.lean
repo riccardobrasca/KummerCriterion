@@ -140,16 +140,9 @@ theorem samePrimeFiniteLogTermCore_eq_of_sub_mem {N n : ℕ} (hn : n ≠ 0)
       samePrimeNatDivEval (p := p) (K := K) N n s hn
           (x ^ n - y ^ n) hdiff_s =
         samePrimeNatDivEval (p := p) (K := K) N n s hn (x ^ n) hxpow -
-          samePrimeNatDivEval (p := p) (K := K) N n s hn (y ^ n) hypow := by
-    have hneg : -y ^ n ∈ (lambdaIdeal p K) ^ (den + s) :=
-      ((lambdaIdeal p K) ^ (den + s)).neg_mem hypow
-    have hsum_s : x ^ n + -y ^ n ∈ (lambdaIdeal p K) ^ (den + s) := by
-      simpa [sub_eq_add_neg] using hdiff_s
-    have hadd := samePrimeNatDivEval_add (p := p) (K := K) (N := N)
-      (n := n) (s := s) hn hxpow hneg hsum_s
-    rw [samePrimeNatDivEval_neg (p := p) (K := K) (N := N)
-      (n := n) (s := s) hn hypow hneg] at hadd
-    simpa [sub_eq_add_neg] using hadd
+          samePrimeNatDivEval (p := p) (K := K) N n s hn (y ^ n) hypow :=
+    samePrimeNatDivEval_sub (p := p) (K := K) (N := N) (n := n) (s := s)
+      hn hxpow hypow hdiff_s
   have hzero_s :
       samePrimeNatDivEval (p := p) (K := K) N n s hn
           (x ^ n - y ^ n) hdiff_s = 0 := by

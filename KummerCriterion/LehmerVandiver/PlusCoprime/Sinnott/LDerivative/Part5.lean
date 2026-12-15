@@ -460,18 +460,15 @@ theorem embeddingIndex_eq_iff_embedding_eq
       have h_inj : Function.Injective (algebraMap (𝓞 K) K) :=
         FaithfulSMul.algebraMap_injective (𝓞 K) K
       exact h_OK.map_of_injective h_inj
-    let φ₁ : K →ₐ[ℚ] ℂ := { w₁.embedding with commutes' := fun r => by simp }
-    let φ₂ : K →ₐ[ℚ] ℂ := { w₂.embedding with commutes' := fun r => by simp }
+    let φ₁ : K →ₐ[ℚ] ℂ := w₁.embedding.toRatAlgHom
+    let φ₂ : K →ₐ[ℚ] ℂ := w₂.embedding.toRatAlgHom
     have h_phi_eq : φ₁ = φ₂ := by
       apply (h_pb.powerBasis ℚ).algHom_ext
-      simp only [φ₁, φ₂]
       change w₁.embedding (h_pb.powerBasis ℚ).gen = w₂.embedding (h_pb.powerBasis ℚ).gen
       rw [IsPrimitiveRoot.powerBasis_gen]
       exact h_emb
     ext x
-    have := congrArg (fun (f : K →ₐ[ℚ] ℂ) => f x) h_phi_eq
-    simp only [φ₁, φ₂] at this
-    exact this
+    simpa [φ₁, φ₂, RingHom.toRatAlgHom_apply] using congr($h_phi_eq x)
   · intro h_eq
     have h_zeta_eq :
         w₁.embedding
@@ -546,8 +543,7 @@ theorem embeddingIndex_neg_implies_place_eq
   have h_emb_eq : w₁.embedding =
       NumberField.ComplexEmbedding.conjugate w₂.embedding := by
     ext x
-    have := congrArg (fun (f : K →ₐ[ℚ] ℂ) => f x) h_phi_eq
-    simpa [φ₁, φ₂_conj, RingHom.toRatAlgHom_apply] using this
+    simpa [φ₁, φ₂_conj, RingHom.toRatAlgHom_apply] using congr($h_phi_eq x)
   rw [← NumberField.InfinitePlace.mk_embedding w₁,
       ← NumberField.InfinitePlace.mk_embedding w₂, h_emb_eq,
       NumberField.InfinitePlace.mk_conjugate_eq]

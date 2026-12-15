@@ -53,8 +53,7 @@ noncomputable def cyclotomicComplexConjGal
     (hp_gt_two : 2 < p) : Gal(K / ℚ) := by
   haveI : NumberField.IsCMField K :=
     IsCyclotomicExtension.Rat.isCMField (S := {p}) K ⟨p, rfl, hp_gt_two⟩
-  exact AlgEquiv.ofCommutes (NumberField.IsCMField.complexConj K).toRingEquiv fun q =>
-    map_ratCast ((NumberField.IsCMField.complexConj K).toRingEquiv.toRingHom) q
+  exact (NumberField.IsCMField.complexConj K).restrictScalars ℚ
 
 /-- Under the standard cyclotomic Galois identification, complex conjugation
 is the element `-1` of `(ZMod p)^*`. -/

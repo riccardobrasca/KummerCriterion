@@ -238,16 +238,9 @@ theorem samePrimeFiniteArtinHasseTailTerm_eq_of_sub_mem
         samePrimeNatDivEval (p := p) (K := K) N (p ^ r) s hn
             (x ^ m) hxpow -
           samePrimeNatDivEval (p := p) (K := K) N (p ^ r) s hn
-            (y ^ m) hypow := by
-    have hneg : -y ^ m ∈ (lambdaIdeal p K) ^ (den + s) :=
-      ((lambdaIdeal p K) ^ (den + s)).neg_mem hypow
-    have hsum_s : x ^ m + -y ^ m ∈ (lambdaIdeal p K) ^ (den + s) := by
-      simpa [sub_eq_add_neg] using hdiff_s
-    have hadd := samePrimeNatDivEval_add (p := p) (K := K) (N := N)
-      (n := p ^ r) (s := s) hn hxpow hneg hsum_s
-    rw [samePrimeNatDivEval_neg (p := p) (K := K) (N := N)
-      (n := p ^ r) (s := s) hn hypow hneg] at hadd
-    simpa [sub_eq_add_neg] using hadd
+            (y ^ m) hypow :=
+    samePrimeNatDivEval_sub (p := p) (K := K) (N := N) (n := p ^ r) (s := s)
+      hn hxpow hypow hdiff_s
   have hzero_s :
       samePrimeNatDivEval (p := p) (K := K) N (p ^ r) s hn
           (x ^ m - y ^ m) hdiff_s = 0 := by

@@ -374,7 +374,44 @@ theorem quotient_pow_zero_eq_zero (I : Ideal (ValuedIntegerRing p K))
   intro r
   exact Ideal.Quotient.eq_zero_iff_mem.mpr (by simp)
 
-set_option linter.longDeclaration false in
+private lemma constantCoeff_inverseSeries_isPIntegral_mapTo {A : Type*} [CommRing A]
+    (φ : Furtwaengler.DieudonneDwork.rIntegralRatSubring p →+* A) :
+    PowerSeries.constantCoeff
+        ((FormalDwork.inverseSeries_isPIntegral p).mapTo φ) = 0 := by
+  rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
+  rw [Furtwaengler.DieudonneDwork.IsRIntegralPS.coeff_mapTo]
+  have hcoeff0 :
+      (PowerSeries.coeff (R := ℚ) 0) (FormalDwork.inverseSeries p) = 0 := by
+    rw [PowerSeries.coeff_zero_eq_constantCoeff_apply]
+    exact FormalDwork.inverseSeries_constantCoeff p
+  have hsubzero :
+      (⟨(PowerSeries.coeff (R := ℚ) 0) (FormalDwork.inverseSeries p),
+          FormalDwork.inverseSeries_isPIntegral p 0⟩ :
+        Furtwaengler.DieudonneDwork.rIntegralRatSubring p) = 0 := by
+    ext
+    exact hcoeff0
+  rw [hsubzero]
+  exact map_zero φ
+
+private lemma constantCoeff_expMinusOneSeries_isPIntegral_mapTo {A : Type*} [CommRing A]
+    (φ : Furtwaengler.DieudonneDwork.rIntegralRatSubring p →+* A) :
+    PowerSeries.constantCoeff
+        ((FormalDwork.expMinusOneSeries_isPIntegral p).mapTo φ) = 0 := by
+  rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
+  rw [Furtwaengler.DieudonneDwork.IsRIntegralPS.coeff_mapTo]
+  have hcoeff0 :
+      (PowerSeries.coeff (R := ℚ) 0) (FormalDwork.expMinusOneSeries p) = 0 := by
+    rw [PowerSeries.coeff_zero_eq_constantCoeff_apply]
+    exact FormalDwork.expMinusOneSeries_constantCoeff p
+  have hsubzero :
+      (⟨(PowerSeries.coeff (R := ℚ) 0) (FormalDwork.expMinusOneSeries p),
+          FormalDwork.expMinusOneSeries_isPIntegral p 0⟩ :
+        Furtwaengler.DieudonneDwork.rIntegralRatSubring p) = 0 := by
+    ext
+    exact hcoeff0
+  rw [hsubzero]
+  exact map_zero φ
+
 theorem evalIntegralPowerSeriesMod_expMinusOne_neg_dworkParameter_eq_conjugateLambda
     (hp_two : 2 < p) (N : ℕ) :
     evalIntegralPowerSeriesMod p K (integralExpMinusOneSeries p K)
@@ -435,35 +472,9 @@ theorem evalIntegralPowerSeriesMod_expMinusOne_neg_dworkParameter_eq_conjugateLa
       have hnegGammaNil : (-gamma) ^ (M + 1) = 0 :=
         neg_pow_eq_zero_of_pow_eq_zero hgammaNil
       have hG0 : PowerSeries.constantCoeff G = 0 := by
-        rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
-        rw [Furtwaengler.DieudonneDwork.IsRIntegralPS.coeff_mapTo]
-        have hcoeff0 :
-            (PowerSeries.coeff (R := ℚ) 0) (FormalDwork.inverseSeries p) = 0 := by
-          rw [PowerSeries.coeff_zero_eq_constantCoeff_apply]
-          exact FormalDwork.inverseSeries_constantCoeff p
-        have hsubzero :
-            (⟨(PowerSeries.coeff (R := ℚ) 0) (FormalDwork.inverseSeries p),
-                FormalDwork.inverseSeries_isPIntegral p 0⟩ :
-              Furtwaengler.DieudonneDwork.rIntegralRatSubring p) = 0 := by
-          ext
-          exact hcoeff0
-        rw [hsubzero]
-        exact map_zero φ
+        simpa [G] using constantCoeff_inverseSeries_isPIntegral_mapTo (p := p) φ
       have hH0 : PowerSeries.constantCoeff H = 0 := by
-        rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
-        rw [Furtwaengler.DieudonneDwork.IsRIntegralPS.coeff_mapTo]
-        have hcoeff0 :
-            (PowerSeries.coeff (R := ℚ) 0) (FormalDwork.expMinusOneSeries p) = 0 := by
-          rw [PowerSeries.coeff_zero_eq_constantCoeff_apply]
-          exact FormalDwork.expMinusOneSeries_constantCoeff p
-        have hsubzero :
-            (⟨(PowerSeries.coeff (R := ℚ) 0) (FormalDwork.expMinusOneSeries p),
-                FormalDwork.expMinusOneSeries_isPIntegral p 0⟩ :
-              Furtwaengler.DieudonneDwork.rIntegralRatSubring p) = 0 := by
-          ext
-          exact hcoeff0
-        rw [hsubzero]
-        exact map_zero φ
+        simpa [H] using constantCoeff_expMinusOneSeries_isPIntegral_mapTo (p := p) φ
       have hNegEval :
           (PowerSeries.trunc (M + 1) (-G)).eval₂ (RingHom.id A) lambdabar =
             -gamma := by
@@ -585,7 +596,6 @@ theorem evalIntegralPowerSeriesMod_expMinusOne_neg_dworkParameter_eq_conjugateLa
         _ = Ideal.Quotient.mk ((lambdaIdeal p K) ^ (M + 1))
             (valuedCyclotomicConjugateLambdaInteger p K) := rfl
 
-set_option linter.longDeclaration false in
 theorem dworkConjugateParameter_eq_neg_dworkParameter (hp_two : 2 < p) :
     dworkConjugateParameter p K = -dworkParameter p K := by
   classical
@@ -657,37 +667,11 @@ theorem dworkConjugateParameter_eq_neg_dworkParameter (hp_two : 2 < p) :
           (valuedCyclotomicConjugateLambdaInteger_mem_lambdaIdeal (p := p) (K := K))
           (M + 1)
       have hG0 : PowerSeries.constantCoeff G = 0 := by
-        rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
-        rw [Furtwaengler.DieudonneDwork.IsRIntegralPS.coeff_mapTo]
-        have hcoeff0 :
-            (PowerSeries.coeff (R := ℚ) 0) (FormalDwork.inverseSeries p) = 0 := by
-          rw [PowerSeries.coeff_zero_eq_constantCoeff_apply]
-          exact FormalDwork.inverseSeries_constantCoeff p
-        have hsubzero :
-            (⟨(PowerSeries.coeff (R := ℚ) 0) (FormalDwork.inverseSeries p),
-                FormalDwork.inverseSeries_isPIntegral p 0⟩ :
-              Furtwaengler.DieudonneDwork.rIntegralRatSubring p) = 0 := by
-          ext
-          exact hcoeff0
-        rw [hsubzero]
-        exact map_zero φ
+        simpa [G] using constantCoeff_inverseSeries_isPIntegral_mapTo (p := p) φ
       have hNegG0 : PowerSeries.constantCoeff (-G) = 0 := by
         simp [hG0]
       have hH0 : PowerSeries.constantCoeff H = 0 := by
-        rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
-        rw [Furtwaengler.DieudonneDwork.IsRIntegralPS.coeff_mapTo]
-        have hcoeff0 :
-            (PowerSeries.coeff (R := ℚ) 0) (FormalDwork.expMinusOneSeries p) = 0 := by
-          rw [PowerSeries.coeff_zero_eq_constantCoeff_apply]
-          exact FormalDwork.expMinusOneSeries_constantCoeff p
-        have hsubzero :
-            (⟨(PowerSeries.coeff (R := ℚ) 0) (FormalDwork.expMinusOneSeries p),
-                FormalDwork.expMinusOneSeries_isPIntegral p 0⟩ :
-              Furtwaengler.DieudonneDwork.rIntegralRatSubring p) = 0 := by
-          ext
-          exact hcoeff0
-        rw [hsubzero]
-        exact map_zero φ
+        simpa [H] using constantCoeff_expMinusOneSeries_isPIntegral_mapTo (p := p) φ
       have hInner0 :
           PowerSeries.constantCoeff (PowerSeries.subst (-G) H) = 0 := by
         simpa using!

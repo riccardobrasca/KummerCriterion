@@ -965,7 +965,60 @@ theorem voronoi_floor_sum_sModEq_of_pred_modEq
   push_cast at hzQ
   linear_combination hzQ
 
-set_option linter.longDeclaration false in
+private lemma kummer_Qp_cancel
+    {p : ℕ} [Fact p.Prime]
+    (Am_Q An_Q Am1_Q An1_Q Sm_Q Sn_Q Bm_div Bn_div
+      AmInv_Q AnInv_Q z_m_Q z_n_Q E_Q : ℚ_[p])
+    (hz_m_Q : (Am_Q - 1) * Bm_div - Am1_Q * Sm_Q = (p : ℚ_[p]) * z_m_Q)
+    (hz_n_Q : (An_Q - 1) * Bn_div - An1_Q * Sn_Q = (p : ℚ_[p]) * z_n_Q)
+    (hE_eq_Q : (An_Q - 1) * Am1_Q * Sm_Q - (Am_Q - 1) * An1_Q * Sn_Q =
+      (p : ℚ_[p]) * E_Q)
+    (h_Am_AmInv : (Am_Q - 1) * AmInv_Q = 1)
+    (h_An_AnInv : (An_Q - 1) * AnInv_Q = 1) :
+    Bm_div - Bn_div = (p : ℚ_[p]) *
+      (AmInv_Q * AnInv_Q * E_Q + AmInv_Q * z_m_Q - AnInv_Q * z_n_Q) := by
+  have h_Am_sub_one_ne : Am_Q - 1 ≠ 0 := fun h0 => one_ne_zero <| by
+    rw [← h_Am_AmInv, h0, zero_mul]
+  have h_An_sub_one_ne : An_Q - 1 ≠ 0 := fun h0 => one_ne_zero <| by
+    rw [← h_An_AnInv, h0, zero_mul]
+  have h_key :
+      (Am_Q - 1) * (An_Q - 1) * (Bm_div - Bn_div) =
+        (Am_Q - 1) * (An_Q - 1) * ((p : ℚ_[p]) *
+          (AmInv_Q * AnInv_Q * E_Q + AmInv_Q * z_m_Q - AnInv_Q * z_n_Q)) := by
+    have h_lhs :
+        (Am_Q - 1) * (An_Q - 1) * (Bm_div - Bn_div) =
+          (An_Q - 1) * ((Am_Q - 1) * Bm_div) -
+            (Am_Q - 1) * ((An_Q - 1) * Bn_div) := by ring
+    rw [h_lhs]
+    have h_Bm_expand :
+        (Am_Q - 1) * Bm_div = Am1_Q * Sm_Q + (p : ℚ_[p]) * z_m_Q := by
+      linear_combination hz_m_Q
+    have h_Bn_expand :
+        (An_Q - 1) * Bn_div = An1_Q * Sn_Q + (p : ℚ_[p]) * z_n_Q := by
+      linear_combination hz_n_Q
+    rw [h_Bm_expand, h_Bn_expand]
+    rw [show (An_Q - 1) * (Am1_Q * Sm_Q + (p : ℚ_[p]) * z_m_Q) -
+          (Am_Q - 1) * (An1_Q * Sn_Q + (p : ℚ_[p]) * z_n_Q) =
+        ((An_Q - 1) * Am1_Q * Sm_Q - (Am_Q - 1) * An1_Q * Sn_Q) +
+          (p : ℚ_[p]) * ((An_Q - 1) * z_m_Q - (Am_Q - 1) * z_n_Q) from by ring,
+      hE_eq_Q]
+    have h_rhs_goal :
+        (Am_Q - 1) * (An_Q - 1) * ((p : ℚ_[p]) *
+          (AmInv_Q * AnInv_Q * E_Q + AmInv_Q * z_m_Q - AnInv_Q * z_n_Q)) =
+        (p : ℚ_[p]) * E_Q +
+          (p : ℚ_[p]) * ((An_Q - 1) * z_m_Q - (Am_Q - 1) * z_n_Q) := by
+      rw [show (Am_Q - 1) * (An_Q - 1) * ((p : ℚ_[p]) *
+          (AmInv_Q * AnInv_Q * E_Q + AmInv_Q * z_m_Q - AnInv_Q * z_n_Q)) =
+        (p : ℚ_[p]) * (((Am_Q - 1) * AmInv_Q) * ((An_Q - 1) * AnInv_Q) * E_Q) +
+          (p : ℚ_[p]) * (((Am_Q - 1) * AmInv_Q) * (An_Q - 1) * z_m_Q) -
+          (p : ℚ_[p]) * (((An_Q - 1) * AnInv_Q) * (Am_Q - 1) * z_n_Q) from by ring]
+      rw [h_Am_AmInv, h_An_AnInv]
+      ring
+    rw [h_rhs_goal]
+  have h_cancel_ne : (Am_Q - 1) * (An_Q - 1) ≠ 0 :=
+    mul_ne_zero h_Am_sub_one_ne h_An_sub_one_ne
+  exact mul_left_cancel₀ h_cancel_ne h_key
+
 /-- Full divided-Bernoulli Kummer congruence for primes `p ≥ 5`, proved from
 the side-condition-free Voronoi congruence. -/
 theorem bernoulli_div_sModEq_of_modEq_full_geFive
@@ -1154,49 +1207,12 @@ theorem bernoulli_div_sModEq_of_modEq_full_geFive
     push_cast
     ring
   rw [h_witness_eq]
-  have h_Am_sub_one_ne : Am_Q - 1 ≠ 0 := fun h0 => one_ne_zero <| by
-    rw [← h_Am_AmInv, h0, zero_mul]
-  have h_An_sub_one_ne : An_Q - 1 ≠ 0 := fun h0 => one_ne_zero <| by
-    rw [← h_An_AnInv, h0, zero_mul]
-  have h_key :
-      (Am_Q - 1) * (An_Q - 1) * (Bm_div - Bn_div) =
-        (Am_Q - 1) * (An_Q - 1) * ((p : ℚ_[p]) *
-          (AmInv_Q * AnInv_Q * E_Q + AmInv_Q * z_m_Q - AnInv_Q * z_n_Q)) := by
-    have h_lhs :
-        (Am_Q - 1) * (An_Q - 1) * (Bm_div - Bn_div) =
-          (An_Q - 1) * ((Am_Q - 1) * Bm_div) -
-            (Am_Q - 1) * ((An_Q - 1) * Bn_div) := by ring
-    rw [h_lhs]
-    have h_Bm_expand :
-        (Am_Q - 1) * Bm_div = Am1_Q * Sm_Q + (p : ℚ_[p]) * z_m_Q := by
-      rw [hz_m_Q_def]
-      linear_combination hz_m_Q
-    have h_Bn_expand :
-        (An_Q - 1) * Bn_div = An1_Q * Sn_Q + (p : ℚ_[p]) * z_n_Q := by
-      rw [hz_n_Q_def]
-      linear_combination hz_n_Q
-    rw [h_Bm_expand, h_Bn_expand]
-    rw [show (An_Q - 1) * (Am1_Q * Sm_Q + (p : ℚ_[p]) * z_m_Q) -
-          (Am_Q - 1) * (An1_Q * Sn_Q + (p : ℚ_[p]) * z_n_Q) =
-        ((An_Q - 1) * Am1_Q * Sm_Q - (Am_Q - 1) * An1_Q * Sn_Q) +
-          (p : ℚ_[p]) * ((An_Q - 1) * z_m_Q - (Am_Q - 1) * z_n_Q) from by ring,
-      hE_eq_Q]
-    have h_rhs_goal :
-        (Am_Q - 1) * (An_Q - 1) * ((p : ℚ_[p]) *
-          (AmInv_Q * AnInv_Q * E_Q + AmInv_Q * z_m_Q - AnInv_Q * z_n_Q)) =
-        (p : ℚ_[p]) * E_Q +
-          (p : ℚ_[p]) * ((An_Q - 1) * z_m_Q - (Am_Q - 1) * z_n_Q) := by
-      rw [show (Am_Q - 1) * (An_Q - 1) * ((p : ℚ_[p]) *
-          (AmInv_Q * AnInv_Q * E_Q + AmInv_Q * z_m_Q - AnInv_Q * z_n_Q)) =
-        (p : ℚ_[p]) * (((Am_Q - 1) * AmInv_Q) * ((An_Q - 1) * AnInv_Q) * E_Q) +
-          (p : ℚ_[p]) * (((Am_Q - 1) * AmInv_Q) * (An_Q - 1) * z_m_Q) -
-          (p : ℚ_[p]) * (((An_Q - 1) * AnInv_Q) * (Am_Q - 1) * z_n_Q) from by ring]
-      rw [h_Am_AmInv, h_An_AnInv]
-      ring
-    rw [h_rhs_goal]
-  have h_cancel_ne : (Am_Q - 1) * (An_Q - 1) ≠ 0 :=
-    mul_ne_zero h_Am_sub_one_ne h_An_sub_one_ne
-  exact mul_left_cancel₀ h_cancel_ne h_key
+  apply kummer_Qp_cancel (p := p)
+    (Am_Q := Am_Q) (An_Q := An_Q) (Am1_Q := Am1_Q) (An1_Q := An1_Q)
+    (Sm_Q := Sm_Q) (Sn_Q := Sn_Q) (Bm_div := Bm_div) (Bn_div := Bn_div)
+    (AmInv_Q := AmInv_Q) (AnInv_Q := AnInv_Q) (z_m_Q := z_m_Q) (z_n_Q := z_n_Q)
+    (E_Q := E_Q)
+    hz_m_Q hz_n_Q hE_eq_Q h_Am_AmInv h_An_AnInv
 
 /-- **Standard Kummer congruence for divided Bernoulli numbers.**
 

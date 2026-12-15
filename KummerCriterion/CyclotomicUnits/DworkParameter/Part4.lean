@@ -194,7 +194,16 @@ theorem samePrimeFiniteLogProductHomogeneousGrid_add (N : ℕ)
           samePrimeFiniteLogProductHomogeneousGrid_degree_sub_eq_zero
             (p := p) (K := K) N d hd hx hy
 
-set_option linter.longDeclaration false in
+private lemma sum_range_eq_sum_range_of_eq_zero_of_le {α : Type*} [AddCommMonoid α]
+    {A B : ℕ} (hA : A ≤ B) (g : ℕ → α)
+    (hzero : ∀ d, A ≤ d → d < B → g d = 0) :
+    ∑ d ∈ Finset.range A, g d = ∑ d ∈ Finset.range B, g d := by
+  refine Finset.sum_subset (fun d hd => Finset.mem_range.mpr
+    (lt_of_lt_of_le (Finset.mem_range.mp hd) hA)) ?_
+  intro d hdB hdA
+  have hd_ge : A ≤ d := by simpa using hdA
+  exact hzero d hd_ge (Finset.mem_range.mp hdB)
+
 theorem samePrimeFiniteLogProductHomogeneousGrid_term_eq (N n : ℕ) (hn : n ≠ 0)
     {x y : ValuedIntegerRing p K} (hx : x ∈ lambdaIdeal p K)
     (hy : y ∈ lambdaIdeal p K)
@@ -338,23 +347,13 @@ theorem samePrimeFiniteLogProductHomogeneousGrid_term_eq (N n : ℕ) (hn : n ≠
             samePrimeNatDivEval_zero (p := p) (K := K)
               (N := N) (n := n) (s := s) hn hzero_s]
   let M : ℕ := max (P.natDegree + 1) C
-  have hPsubset : Finset.range (P.natDegree + 1) ⊆ Finset.range M := fun d hd =>
-    Finset.mem_range.mpr
-      (lt_of_lt_of_le (Finset.mem_range.mp hd) (Nat.le_max_left _ _))
-  have hCsubset : Finset.range C ⊆ Finset.range M := fun d hd =>
-    Finset.mem_range.mpr
-      (lt_of_lt_of_le (Finset.mem_range.mp hd) (Nat.le_max_right _ _))
   have hP_to_M :
       (∑ d ∈ Finset.range (P.natDegree + 1), g d) =
         ∑ d ∈ Finset.range M, g d :=
-    Finset.sum_subset hPsubset (by
-      intro d _hdM hdP
+    sum_range_eq_sum_range_of_eq_zero_of_le (Nat.le_max_left _ _) g (by
+      intro d hd_ge _hdM
       by_cases hnd : n ≤ d
-      · have hd_gt : P.natDegree < d := by
-          have hd_not_lt : ¬ d < P.natDegree + 1 := fun hdlt =>
-            hdP (Finset.mem_range.mpr hdlt)
-          have hle : P.natDegree + 1 ≤ d := Nat.le_of_not_gt hd_not_lt
-          omega
+      · have hd_gt : P.natDegree < d := by omega
         have hcoeff : P.coeff d = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt hd_gt
         have hden_d : den ≤ d := by
           simpa [den] using samePrimeFiniteLogAdditivity_den_exponent_le (p := p) hn hnd
@@ -365,10 +364,8 @@ theorem samePrimeFiniteLogProductHomogeneousGrid_term_eq (N n : ℕ) (hn : n ≠
   have hC_to_M :
       (∑ d ∈ Finset.range C, g d) =
         ∑ d ∈ Finset.range M, g d :=
-    Finset.sum_subset hCsubset (by
-      intro d _hdM hdC
-      have hcut : C ≤ d :=
-        Nat.le_of_not_gt (mt Finset.mem_range.mpr hdC)
+    sum_range_eq_sum_range_of_eq_zero_of_le (Nat.le_max_right _ _) g (by
+      intro d hcut _hdM
       by_cases hnd : n ≤ d
       · have hmem_d : P.coeff d ∈ (lambdaIdeal p K) ^ d := by
           simpa [P] using
