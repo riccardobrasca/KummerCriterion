@@ -150,74 +150,31 @@ include hp_odd in
 /-- If `I · 𝒪_K = (a)` with `a ≠ 0`, then `v_(ζ-1)(a)` is even. -/
 theorem multiplicity_zetaPrime_even_of_map_eq_span [IsCMField K]
     (I : Ideal (𝓞 (NumberField.maximalRealSubfield K)))
-    (a : 𝓞 K) (ha : a ≠ 0)
+    (a : 𝓞 K) (_ha : a ≠ 0)
     (hIa :
       I.map (algebraMap (𝓞 (NumberField.maximalRealSubfield K)) (𝓞 K)) = Ideal.span {a}) :
     Even (multiplicity ((zeta_spec p ℚ K).toInteger - 1 : 𝓞 K) a) := by
-  have hζ := IsCyclotomicExtension.zeta_spec p ℚ K
   let f : 𝓞 (NumberField.maximalRealSubfield K) →+* 𝓞 K :=
     algebraMap (𝓞 (NumberField.maximalRealSubfield K)) (𝓞 K)
   let P : Ideal (𝓞 K) := zetaPrime p K
   let PPlus : Ideal (𝓞 (NumberField.maximalRealSubfield K)) := zetaPrimePlus p K
   let π : 𝓞 K := (zeta_spec p ℚ K).toInteger - 1
   have hP0 : P ≠ ⊥ := zetaPrime_ne_bot p K
-  have hPprime : P.IsPrime := by
-    dsimp [P]
-    exact zetaPrime_isPrime p K
-  have hPPlus0 : PPlus ≠ ⊥ := by
-    intro hbot
-    have hmap : Ideal.map f PPlus = P ^ 2 := by
-      simpa [f, P, PPlus] using zetaPrimePlus_map_eq p hp_odd K
-    rw [hbot, Ideal.map_bot] at hmap
-    exact (pow_ne_zero 2 hP0) hmap.symm
-  have hPIrr : Irreducible P := (Ideal.prime_of_isPrime hP0 hPprime).irreducible
-  have hPPlusIrr : Irreducible PPlus :=
-    (Ideal.prime_of_isPrime hPPlus0 inferInstance).irreducible
+  have hIa' : I.map f = Ideal.span {a} := by simpa [f] using hIa
   have hemul : multiplicity P (I.map f) =
       P.ramificationIdx (𝓞 (NumberField.maximalRealSubfield K)) * multiplicity PPlus I := by
     simpa [P, PPlus, f] using
       Ideal.IsDedekindDomain.multiplicity_map_eq_ramificationIdx_mul
         (R := 𝓞 (NumberField.maximalRealSubfield K)) (S := 𝓞 K)
         (p := PPlus) (q := P) (I := I) hP0
-  have hcount_even :
-      Even (Multiset.count P (UniqueFactorizationMonoid.normalizedFactors (I.map f))) := by
-    rw [Even]
-    refine ⟨Multiset.count PPlus (UniqueFactorizationMonoid.normalizedFactors I), ?_⟩
-    have hemul' := hemul
-    rw [ramificationIdx_zetaPrimePlus_eq_two (p := p) (hp_odd := hp_odd) (K := K),
-      UniqueFactorizationMonoid.multiplicity_eq_count_normalizedFactors hPIrr,
-      UniqueFactorizationMonoid.multiplicity_eq_count_normalizedFactors hPPlusIrr,
-      normalize_eq P, normalize_eq PPlus] at hemul'
-    have hemul_nat :
-        Multiset.count P (UniqueFactorizationMonoid.normalizedFactors (I.map f)) =
-          2 * Multiset.count PPlus (UniqueFactorizationMonoid.normalizedFactors I) := by
-      exact_mod_cast hemul'
-    simpa [two_mul] using hemul_nat
-  have hπPrime : Prime π := by simpa [π] using hζ.zeta_sub_one_prime'
-  let e := multiplicity π a
-  have hπFin : FiniteMultiplicity π a := FiniteMultiplicity.of_prime_left hπPrime ha
-  have hπe_dvd : π ^ e ∣ a := (hπFin.pow_dvd_iff_le_multiplicity).2 le_rfl
-  have hπe_not_dvd : ¬π ^ (e + 1) ∣ a := by
-    rw [hπFin.pow_dvd_iff_le_multiplicity]
-    exact Nat.not_succ_le_self e
-  have hcount_span :
-      Multiset.count P (UniqueFactorizationMonoid.normalizedFactors (Ideal.span {a})) = e := by
-    apply Ideal.count_normalizedFactors_eq (p := P) (x := Ideal.span {a})
-    · dsimp [P]
-      rw [zetaPrime, Ideal.span_singleton_pow, Ideal.span_singleton_le_iff_mem,
-        Ideal.mem_span_singleton]
-      exact hπe_dvd
-    · intro hle
-      exact hπe_not_dvd <| by
-        dsimp [P] at hle
-        rw [zetaPrime, Ideal.span_singleton_pow, Ideal.span_singleton_le_iff_mem,
-          Ideal.mem_span_singleton] at hle
-        exact hle
-  have :
-      Even (Multiset.count P (UniqueFactorizationMonoid.normalizedFactors (Ideal.span {a}))) := by
-    rw [← hIa]
-    simpa [f] using hcount_even
-  simpa [e, hcount_span] using this
+  have heven : Even (multiplicity P (I.map f)) := by
+    rw [hemul, ramificationIdx_zetaPrimePlus_eq_two (p := p) (hp_odd := hp_odd) (K := K)]
+    exact ⟨multiplicity PPlus I, by ring⟩
+  have hmult : multiplicity P (I.map f) = multiplicity π a := by
+    rw [hIa']
+    change multiplicity (Ideal.span {π}) (Ideal.span {a}) = multiplicity π a
+    exact Ideal.multiplicity_span_eq_multiplicity
+  rwa [hmult] at heven
 
 end CyclotomicSetup
 

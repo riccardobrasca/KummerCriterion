@@ -83,13 +83,9 @@ noncomputable def padicIntToRationalPadicIntegerRingEquiv :
           (lambdaRationalHeightOneSpectrum p)) :=
     Rat.HeightOneSpectrum.adicCompletionIntegers.padicIntEquiv
       (lambdaRationalHeightOneSpectrum p)
-  exact
-    { toFun := fun x => e.symm x
-      invFun := fun x => e x
-      left_inv := fun x => e.apply_symm_apply x
-      right_inv := fun x => e.symm_apply_apply x
-      map_mul' := fun x y => e.symm.map_mul x y
-      map_add' := fun x y => e.symm.map_add x y }
+  exact (e.symm : padicIntOfPrime
+    (Rat.HeightOneSpectrum.primesEquiv (R := ℤ)
+      (lambdaRationalHeightOneSpectrum p)) ≃+* R₀)
 
 /-- The Teichmüller lift in the rational completed integer coefficient ring
 selected for the Dwork parameter. -/

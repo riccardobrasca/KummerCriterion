@@ -4,6 +4,7 @@ public import Mathlib.NumberTheory.NumberField.Cyclotomic.Galois
 public import KummerCriterion.HMinus.KplusLocalCharacters
 public import KummerCriterion.TotallyRealSubfield.ClassGroup
 public import KummerCriterion.TotallyRealSubfield.ZetaPrime
+import TauCeti.NumberTheory.NumberField.CMField.Basic
 import Mathlib.NumberTheory.NumberField.Cyclotomic.Ideal
 
 /-!
@@ -67,14 +68,8 @@ lemma under_mem_primesOverFinsetPlus {ℓ : ℕ} [Fact ℓ.Prime] {P : Ideal (�
 variable [IsCMField K]
 
 lemma algEquiv_eq_one_or_complexConj (σ : K ≃ₐ[K⁺] K) :
-    σ = 1 ∨ σ = complexConj K := by
-  by_cases hσ : σ = 1
-  · exact Or.inl hσ
-  · right
-    have hcard : Nat.card (K ≃ₐ[K⁺] K) = 2 :=
-      (IsGalois.card_aut_eq_finrank K⁺ K).trans (finrank_K_over_Kplus (K := K))
-    rw [Nat.card_eq_two_iff' (1 : K ≃ₐ[K⁺] K)] at hcard
-    exact ExistsUnique.unique hcard hσ (complexConj_ne_one K)
+    σ = 1 ∨ σ = complexConj K :=
+  NumberField.IsCMField.eq_one_or_eq_complexConj σ
 
 lemma toRingHom_complexConj_eq_ringOfIntegersComplexConj :
     MulSemiringAction.toRingHom (K ≃ₐ[K⁺] K) (𝓞 K) (complexConj K) =
@@ -84,8 +79,8 @@ lemma toRingHom_complexConj_eq_ringOfIntegersComplexConj :
   rfl
 
 lemma pointwise_smul_complexConj_eq_map (P : Ideal (𝓞 K)) :
-    complexConj K • P = P.map (ringOfIntegersComplexConj K).toRingHom := by
-  rw [Ideal.pointwise_smul_def, toRingHom_complexConj_eq_ringOfIntegersComplexConj (K := K)]
+    complexConj K • P = P.map (ringOfIntegersComplexConj K).toRingHom :=
+  (NumberField.IsCMField.map_ringOfIntegersComplexConj_eq_smul P).symm
 
 lemma map_ringOfIntegersComplexConj_mem_primesOverFinset {ℓ : ℕ} [Fact ℓ.Prime]
     {P : Ideal (𝓞 K)} (hP : P ∈ primesOverFinset K ℓ) :

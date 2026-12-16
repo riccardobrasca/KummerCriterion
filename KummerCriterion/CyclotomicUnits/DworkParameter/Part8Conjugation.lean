@@ -1,6 +1,7 @@
 module
 
 public import KummerCriterion.CyclotomicUnits.DworkParameter.Part8
+import TauCeti.Topology.Algebra.Valued.WithVal
 import Mathlib.RingTheory.WittVector.IsPoly
 import Mathlib.Tactic.NormNum.Irrational
 import Mathlib.Tactic.NormNum.IsCoprime
@@ -41,114 +42,18 @@ omit [NumberField K] in
 theorem uniformContinuous_withValCongr_comap
     (v : Valuation K ℤᵐ⁰) (σ : K ≃+* K) :
     UniformContinuous
-      (WithVal.congr (v.comap σ.toRingHom) v σ) := by
-  refine uniformContinuous_of_continuousAt_zero
-    (WithVal.congr (v.comap σ.toRingHom) v σ).toAddMonoidHom ?_
-  simp_rw [ContinuousAt, map_zero,
-    (Valued.hasBasis_nhds_zero _ _).tendsto_iff
-      (Valued.hasBasis_nhds_zero _ _), true_and, forall_const]
-  intro γ
-  let w : Valuation K ℤᵐ⁰ := v.comap σ.toRingHom
-  obtain ⟨k, hk⟩ :=
-    restrict₀_surjective
-      (MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal v) ℤᵐ⁰)) γ.val
-  let δx : WithVal w := WithVal.toVal w (σ.symm k.ofVal)
-  let δ₀ : MonoidWithZeroHom.ValueGroup₀
-      (MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal w) ℤᵐ⁰)) :=
-    Valued.v.restrict δx
-  have hδ₀_emb :
-      MonoidWithZeroHom.ValueGroup₀.embedding δ₀ =
-        MonoidWithZeroHom.ValueGroup₀.embedding γ.val := by
-    calc
-      MonoidWithZeroHom.ValueGroup₀.embedding δ₀ =
-          (v.comap σ.toRingHom) (σ.symm k.ofVal) := by
-        change MonoidWithZeroHom.ValueGroup₀.embedding (Valued.v.restrict δx) =
-          (v.comap σ.toRingHom) (σ.symm k.ofVal)
-        change MonoidWithZeroHom.ValueGroup₀.embedding
-            (Valued.v.restrict (WithVal.toVal w (σ.symm k.ofVal))) =
-          (v.comap σ.toRingHom) (σ.symm k.ofVal)
-        rw [Valuation.embedding_restrict]
-        exact WithVal.valued_toVal (v := w) (σ.symm k.ofVal)
-      _ = v k.ofVal := by
-        simp [Valuation.comap_apply]
-      _ = MonoidWithZeroHom.ValueGroup₀.embedding
-            ((MonoidWithZeroHom.ValueGroup₀.restrict₀
-              (MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal v) ℤᵐ⁰))) k) := by
-        rw [MonoidWithZeroHom.ValueGroup₀.embedding_restrict₀]
-        exact WithVal.apply_ofVal (v := v) k
-      _ = MonoidWithZeroHom.ValueGroup₀.embedding γ.val := congr(embedding $hk)
-  have hδ₀_ne : δ₀ ≠ 0 := by
-    rw [← map_ne_zero (MonoidWithZeroHom.ValueGroup₀.embedding
-      (f := MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal w) ℤᵐ⁰))),
-      hδ₀_emb]
-    exact MonoidWithZeroHom.ValueGroup₀.embedding_unit_ne_zero γ
-  refine ⟨Units.mk0 δ₀ hδ₀_ne, ?_⟩
-  intro x hx
-  change Valued.v.restrict x < δ₀ at hx
-  change Valued.v.restrict
-      ((WithVal.congr (v.comap σ.toRingHom) v σ).toAddMonoidHom x) < γ.val
-  rw [Valuation.restrict_lt_iff_lt_embedding] at hx ⊢
-  have hval :
-      Valued.v ((WithVal.congr (v.comap σ.toRingHom) v σ).toAddMonoidHom x) =
-        Valued.v x := by
-    change v (σ x.ofVal) = (v.comap σ.toRingHom) x.ofVal
-    rfl
-  rw [hval, ← hδ₀_emb]
-  exact hx
+      (WithVal.congr (v.comap σ.toRingHom) v σ) :=
+  WithVal.uniformContinuous_congr (v := v.comap σ.toRingHom) (w := v) σ
+    (fun x => by simp [Valuation.comap_apply])
 
 omit [NumberField K] in
 theorem uniformContinuous_withValCongr_comap_symm
     (v : Valuation K ℤᵐ⁰) (σ : K ≃+* K) :
     UniformContinuous
       (WithVal.congr (v.comap σ.toRingHom) v σ).symm := by
-  refine uniformContinuous_of_continuousAt_zero
-    (WithVal.congr (v.comap σ.toRingHom) v σ).symm.toAddMonoidHom ?_
-  simp_rw [ContinuousAt, map_zero,
-    (Valued.hasBasis_nhds_zero _ _).tendsto_iff
-      (Valued.hasBasis_nhds_zero _ _), true_and, forall_const]
-  intro γ
-  let w : Valuation K ℤᵐ⁰ := v.comap σ.toRingHom
-  obtain ⟨k, hk⟩ :=
-    restrict₀_surjective
-      (MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal w) ℤᵐ⁰)) γ.val
-  let δx : WithVal v := WithVal.toVal v (σ k.ofVal)
-  let δ₀ : MonoidWithZeroHom.ValueGroup₀
-      (MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal v) ℤᵐ⁰)) :=
-    Valued.v.restrict δx
-  have hδ₀_emb :
-      MonoidWithZeroHom.ValueGroup₀.embedding δ₀ =
-        MonoidWithZeroHom.ValueGroup₀.embedding γ.val := by
-    calc
-      MonoidWithZeroHom.ValueGroup₀.embedding δ₀ = v (σ k.ofVal) := by
-        change MonoidWithZeroHom.ValueGroup₀.embedding (Valued.v.restrict δx) = v (σ k.ofVal)
-        change MonoidWithZeroHom.ValueGroup₀.embedding
-            (Valued.v.restrict (WithVal.toVal v (σ k.ofVal))) = v (σ k.ofVal)
-        rw [Valuation.embedding_restrict]
-        exact WithVal.valued_toVal (v := v) (σ k.ofVal)
-      _ = (v.comap σ.toRingHom) k.ofVal := rfl
-      _ = MonoidWithZeroHom.ValueGroup₀.embedding
-            ((MonoidWithZeroHom.ValueGroup₀.restrict₀
-              (MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal w) ℤᵐ⁰))) k) := by
-        rw [MonoidWithZeroHom.ValueGroup₀.embedding_restrict₀]
-        exact WithVal.apply_ofVal (v := w) k
-      _ = MonoidWithZeroHom.ValueGroup₀.embedding γ.val := congr(embedding $hk)
-  have hδ₀_ne : δ₀ ≠ 0 := by
-    rw [← map_ne_zero (MonoidWithZeroHom.ValueGroup₀.embedding
-      (f := MonoidWithZeroHom.ofClass (Valued.v : Valuation (WithVal v) ℤᵐ⁰))), hδ₀_emb]
-    exact MonoidWithZeroHom.ValueGroup₀.embedding_unit_ne_zero γ
-  refine ⟨Units.mk0 δ₀ hδ₀_ne, ?_⟩
-  intro x hx
-  change Valued.v.restrict x < δ₀ at hx
-  change Valued.v.restrict
-      ((WithVal.congr (v.comap σ.toRingHom) v σ).symm.toAddMonoidHom x) < γ.val
-  rw [Valuation.restrict_lt_iff_lt_embedding] at hx ⊢
-  have hval :
-      Valued.v ((WithVal.congr (v.comap σ.toRingHom) v σ).symm.toAddMonoidHom x) =
-        Valued.v x := by
-    change (v.comap σ.toRingHom) (σ.symm x.ofVal) = v x.ofVal
-    simp [Valuation.comap_apply]
-  rw [hval, ← hδ₀_emb]
-  exact hx
+  rw [WithVal.congr_symm]
+  exact WithVal.uniformContinuous_congr (v := v) (w := v.comap σ.toRingHom) σ.symm
+    (fun x => by simp [Valuation.comap_apply])
 
 /-- The exact valued-field uniform equivalence induced by a field automorphism and
 the pulled-back valuation. -/

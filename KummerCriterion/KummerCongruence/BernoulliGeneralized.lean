@@ -2,6 +2,7 @@ module
 
 public import Mathlib.NumberTheory.BernoulliPolynomials
 public import KummerCriterion.KummerCongruence.Characters
+public import TauCeti.NumberTheory.DirichletCharacter.GeneralizedBernoulli
 import Mathlib.CategoryTheory.Category.Init
 
 /-!
@@ -64,6 +65,12 @@ lemma BernoulliGen_one_of_ne_one [IsDomain R] [NeZero N]
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun a _ => mul_comm _ _]
   rw [MulChar.sum_eq_zero_of_ne_one hχ, mul_zero, sub_zero]
 
+lemma BernoulliGen_one_eq_generalizedBernoulli [IsDomain R] [NeZero N]
+    {χ : DirichletCharacter R N} (hχ : χ ≠ 1) :
+    BernoulliGen χ 1 = χ.generalizedBernoulli 1 :=
+  (BernoulliGen_one_of_ne_one hχ).trans
+    (DirichletCharacter.generalizedBernoulli_one_of_ne_one hχ).symm
+
 /-- **Diekmann eq. 24/27**, cleared form: `N · B_{1, χ} = ∑_a χ(a) · a`
 for non-trivial `χ`. Cleared of denominators so it holds in any commutative
 `ℚ`-algebra. -/
@@ -71,13 +78,8 @@ lemma natCast_mul_BernoulliGen_one_of_ne_one [IsDomain R] [NeZero N]
     {χ : DirichletCharacter R N} (hχ : χ ≠ 1) :
     (N : R) * BernoulliGen χ 1 =
       ∑ a : ZMod N, χ a * (a.val : R) := by
-  rw [BernoulliGen_one_of_ne_one hχ, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  have hN_R : (N : R) = algebraMap ℚ R (N : ℚ) := by push_cast; rfl
-  rw [hN_R, show algebraMap ℚ R ((N : ℚ)) * (χ a * algebraMap ℚ R ((a.val : ℚ) / N)) =
-        χ a * (algebraMap ℚ R (N : ℚ) * algebraMap ℚ R ((a.val : ℚ) / N)) from by ring,
-    ← map_mul, mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr (NeZero.ne N))]
-  push_cast; rfl
+  rw [BernoulliGen_one_eq_generalizedBernoulli hχ]
+  exact DirichletCharacter.natCast_mul_generalizedBernoulli_one_of_ne_one hχ
 
 /-- The `ℚ_[p]`-valued Teichmüller character, obtained by post-composing
 the `ℤ_[p]`-valued Teichmüller character with the natural embedding

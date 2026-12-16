@@ -3,6 +3,7 @@ module
 public import KummerCriterion.TotallyRealSubfield.ClassGroup
 public import KummerCriterion.TotallyRealSubfield.ZetaPrime
 public import Mathlib.NumberTheory.NumberField.DedekindZeta
+import TauCeti.NumberTheory.NumberField.ComplexConjugation.MaximalRealSubfield
 import Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
 import Mathlib.RingTheory.RootsOfUnity.CyclotomicUnits
 import Mathlib.Analysis.SpecialFunctions.Bernstein
@@ -96,36 +97,25 @@ lemma maximalRealSubfield_archimedeanFactor_eq_pow :
   rw [nrComplexPlaces_maximalRealSubfield_eq_zero (K := K), pow_zero, mul_one,
     nrRealPlaces_maximalRealSubfield_eq_prime_sub_one_div_two (p := p) (K := K)]
 
-set_option linter.unusedSectionVars false in
+omit [IsCMField K] in
 lemma maximalRealSubfield_torsion_eq_one_or_neg_one
     (x : NumberField.Units.torsion (NumberField.maximalRealSubfield K)) :
     (x : (𝓞 (NumberField.maximalRealSubfield K))ˣ) = 1 ∨
       (x : (𝓞 (NumberField.maximalRealSubfield K))ˣ) = -1 := by
-  let L := NumberField.maximalRealSubfield K
-  by_cases! hc : 2 < orderOf (x : (𝓞 L)ˣ)
-  · rw [← orderOf_units,
-      ← orderOf_injective _ (FaithfulSMul.algebraMap_injective (𝓞 L) L)] at hc
-    linarith [InfinitePlace.IsPrimitiveRoot.nrRealPlaces_eq_zero_of_two_lt hc
-        (IsPrimitiveRoot.orderOf _),
-      IsTotallyReal.finrank (K := L), Module.finrank_pos (R := ℚ) (M := L)]
-  · interval_cases hi : orderOf (x : (𝓞 L)ˣ)
-    · linarith [orderOf_pos_iff.2 ((CommGroup.mem_torsion x.val).1 x.property)]
-    · exact .inl (orderOf_eq_one_iff.1 hi)
-    · rw [← orderOf_units, CharP.orderOf_eq_two_iff 0 (by decide)] at hi
-      simp [← Units.val_inj, hi]
+  have hpos : 0 < NumberField.InfinitePlace.nrRealPlaces
+      (NumberField.maximalRealSubfield K) := by
+    rw [← NumberField.IsTotallyReal.finrank (K := NumberField.maximalRealSubfield K)]
+    exact Module.finrank_pos (R := ℚ) (M := NumberField.maximalRealSubfield K)
+  exact NumberField.Units.torsion_eq_one_or_neg_one_of_nrRealPlaces_pos hpos x
 
-set_option linter.unusedSectionVars false in
+omit [IsCMField K] in
 lemma maximalRealSubfield_torsionOrder_eq_two :
     Units.torsionOrder (NumberField.maximalRealSubfield K) = 2 := by
-  let L := NumberField.maximalRealSubfield K
-  classical
-  let := Fintype.ofFinite (Units.torsion L)
-  rw [Units.torsionOrder, Nat.card_eq_fintype_card]
-  refine Finset.card_eq_two.2
-    ⟨1, ⟨-1, neg_one_mem_torsion⟩, by simp [← Subtype.coe_ne_coe],
-      Finset.ext fun x ↦ ⟨fun _ ↦ ?_, fun _ ↦ Finset.mem_univ _⟩⟩
-  rw [Finset.mem_insert, Finset.mem_singleton, ← Subtype.val_inj, ← Subtype.val_inj]
-  exact maximalRealSubfield_torsion_eq_one_or_neg_one (K := K) x
+  have hpos : 0 < NumberField.InfinitePlace.nrRealPlaces
+      (NumberField.maximalRealSubfield K) := by
+    rw [← NumberField.IsTotallyReal.finrank (K := NumberField.maximalRealSubfield K)]
+    exact Module.finrank_pos (R := ℚ) (M := NumberField.maximalRealSubfield K)
+  exact NumberField.Units.torsionOrder_eq_two_of_nrRealPlaces_pos (K := _) hpos
 
 set_option linter.unusedSectionVars false in
 lemma cyclotomic_torsionOrder_eq_two_mul_prime (hp_odd' : p ≠ 2) :
@@ -150,11 +140,11 @@ lemma units_rank_eq_prime_sub_three_div_two :
           rw [finrank_Kplus_over_rat (p := p) (K := K)]
     _ = (p - 3) / 2 := by omega
 
-lemma regulator_div_regulator_maximalRealSubfield_eq_pow (hp_odd' : p ≠ 2) :
+lemma regulator_div_regulator_maximalRealSubfield_eq_pow (_hp_odd' : p ≠ 2) :
     Units.regulator K / Units.regulator (NumberField.maximalRealSubfield K) =
       2 ^ ((p - 3) / 2 : ℕ) := by
   rw [NumberField.IsCMField.regulator_div_regulator_eq_two_pow_mul_indexRealUnits_inv (K := K),
-    indexRealUnits_eq_one (p := p) (K := K) (hp_odd := hp_odd'),
+    indexRealUnits_eq_one (p := p) (K := K),
     units_rank_eq_prime_sub_three_div_two (p := p) (K := K)]
   simp
 
@@ -166,47 +156,11 @@ lemma abs_discr_cyclotomic_eq_pow :
     abs_one, one_pow]
   simp [abs_of_nonneg (show 0 ≤ ((p : ℝ) ^ (p - 2)) by positivity)]
 
-set_option linter.unusedSectionVars false in
+omit [IsCMField K] in
 lemma zeta_not_mem_maximalRealSubfield (hp_odd' : p ≠ 2) :
     IsCyclotomicExtension.zeta p ℚ K ∉ NumberField.maximalRealSubfield K := by
-  classical
-  let ζ : K := IsCyclotomicExtension.zeta p ℚ K
-  have hζ : IsPrimitiveRoot ζ p := IsCyclotomicExtension.zeta_spec p ℚ K
-  intro hmem
-  have hfix := (NumberField.mem_maximalRealSubfield_iff (K := K) ζ).mp hmem
-  let φ : K →+* ℂ := Classical.choice inferInstance
-  have hstar : star (φ ζ) = φ ζ := hfix φ
-  have hpow : (φ ζ) ^ p = 1 := by
-    simpa [map_pow] using congrArg φ hζ.pow_eq_one
-  have hnorm : ‖φ ζ‖ = 1 :=
-    Complex.norm_eq_one_of_pow_eq_one hpow hp.out.ne_zero
-  have him : (φ ζ).im = 0 := by
-    simpa [RCLike.star_def] using (Complex.conj_eq_iff_im.mp hstar)
-  let r : ℝ := (φ ζ).re
-  have hreal : φ ζ = (r : ℂ) := by
-    apply Complex.ext <;> simp [r, him]
-  rw [hreal] at hnorm
-  have hr_abs : |r| = 1 := by
-    simpa [Complex.norm_real] using hnorm
-  have hr_sq : r ^ 2 = 1 := by
-    have hsquare := congrArg (fun t : ℝ => t ^ 2) hr_abs
-    simpa [sq_abs] using hsquare
-  rcases sq_eq_one_iff.mp hr_sq with hr | hr
-  · have hφζ : φ ζ = 1 := by
-      calc
-        φ ζ = (r : ℂ) := hreal
-        _ = (1 : ℂ) := by simp [hr]
-    have hζeq : ζ = 1 := φ.injective <| by simpa using hφζ
-    exact (hζ.ne_one hp.out.one_lt) hζeq
-  · have hφζ : φ ζ = -1 := by
-      calc
-        φ ζ = (r : ℂ) := hreal
-        _ = (-1 : ℂ) := by simp [hr]
-    have hpo : Odd p := hp.out.odd_of_ne_two hp_odd'
-    have : ((-1 : ℂ) ^ p) = 1 := by simpa [hφζ] using hpow
-    have hneg : (-1 : ℂ) = 1 := by simpa [Odd.neg_one_pow hpo] using this
-    have hneq : (-1 : ℂ) ≠ 1 := by norm_num
-    exact hneq hneg
+  have hp2 : 2 < p := lt_of_le_of_ne hp.out.two_le (Ne.symm hp_odd')
+  exact (IsCyclotomicExtension.zeta_spec p ℚ K).notMem_maximalRealSubfield hp2
 
 set_option linter.unusedSectionVars false in
 lemma zetaInteger_not_mem_field_range (hp_odd' : p ≠ 2) :

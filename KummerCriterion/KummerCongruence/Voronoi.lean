@@ -3,6 +3,9 @@ module
 public import Mathlib.NumberTheory.Bernoulli
 public import Mathlib.NumberTheory.Padics.PadicIntegers
 import KummerCriterion.KummerCongruence.VonStaudtClausen
+import TauCeti.Algebra.BigOperators.ModEq
+import TauCeti.NumberTheory.DirichletCharacter.Voronoi.Progression
+import Mathlib.NumberTheory.Multiplicity
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import Mathlib.CategoryTheory.Category.Init
 
@@ -33,25 +36,12 @@ for `k ≥ 1` and any `x y: R`,
  `(x - p·y)^k = x^k - k · x^{k-1} · p · y + p² · z`
 for some `z : R`. -/
 lemma voronoi_sub_pow_linear_approx {R : Type*} [CommRing R]
-    (p : R) {k : ℕ} (hk : 1 ≤ k) (x y : R) :
+    (p : R) {k : ℕ} (_hk : 1 ≤ k) (x y : R) :
     ∃ z : R,
       (x - p * y) ^ k = x ^ k - (k : R) * x ^ (k - 1) * p * y + p ^ 2 * z := by
-  induction k with
-  | zero => omega
-  | succ n ih =>
-    by_cases hn : n = 0
-    · subst hn; refine ⟨0, ?_⟩; push_cast; ring
-    · have hn_pos : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr hn
-      obtain ⟨z, hz⟩ := ih hn_pos
-      refine ⟨z * x + (n : R) * x ^ (n - 1) * y * y - p * y * z, ?_⟩
-      have h_pow_shift : x ^ (n - 1) * x = x ^ n := by
-        rw [← pow_succ]; congr 1; omega
-      have h_lhs : (x - p * y) ^ (n + 1) =
-          (x ^ n - (n : R) * x ^ (n - 1) * p * y + p ^ 2 * z) * (x - p * y) := by
-        rw [pow_succ, hz]
-      rw [h_lhs, show (n + 1 - 1 : ℕ) = n from by omega, pow_succ x n,
-        show ((n + 1 : ℕ) : R) = (n : R) + 1 from by push_cast; ring]
-      linear_combination -((n : R) * p * y) * h_pow_shift
+  obtain ⟨z, hz⟩ := sq_dvd_add_pow_sub_sub (-(p * y)) x k
+  refine ⟨y ^ 2 * z, ?_⟩
+  linear_combination hz
 
 /-- **Voronoi permutation** (helper): if `a` is coprime to `p` (odd prime),
 then multiplication by `a` permutes residues mod `p`. Hence for any function
@@ -64,36 +54,7 @@ lemma voronoi_permutation
   have hp : Nat.Prime p := hp.out
   have ha_coprime_p : Nat.Coprime a p :=
     Nat.Coprime.symm ((hp.coprime_iff_not_dvd).mpr ha_coprime)
-  set b : ℕ := ((a : ZMod p)⁻¹).val with hb_def
-  have ha_unit : IsUnit ((a : ℕ) : ZMod p) := by
-    rw [ZMod.isUnit_iff_coprime]
-    exact ha_coprime_p
-  have hab : ((a : ZMod p) * (a : ZMod p)⁻¹) = 1 :=
-    ZMod.mul_inv_of_unit _ ha_unit
-  have hb_zmod : ((b : ℕ) : ZMod p) = (a : ZMod p)⁻¹ := by
-    rw [hb_def, ZMod.natCast_val, ZMod.cast_id]
-  refine Finset.sum_nbij' (fun i => (i * a) % p) (fun j => (j * b) % p) ?_ ?_ ?_ ?_ ?_
-  · intros i _; simp only [Finset.mem_range]; exact Nat.mod_lt _ hp.pos
-  · intros j _; simp only [Finset.mem_range]; exact Nat.mod_lt _ hp.pos
-  · intros i hi
-    simp only [Finset.mem_range] at hi
-    rw [show ((i * a) % p * b) % p = (i * a * b) % p by
-      rw [Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod]]
-    have h_zmod : ((i * a * b : ℕ) : ZMod p) = (i : ZMod p) := by
-      push_cast; rw [hb_zmod]
-      rw [show ((i : ZMod p) * (a : ZMod p) * (a : ZMod p)⁻¹) =
-        (i : ZMod p) * ((a : ZMod p) * (a : ZMod p)⁻¹) from by ring, hab, mul_one]
-    rw [(ZMod.natCast_eq_natCast_iff _ _ _).mp h_zmod, Nat.mod_eq_of_lt hi]
-  · intros j hj
-    simp only [Finset.mem_range] at hj
-    rw [show ((j * b) % p * a) % p = (j * b * a) % p by
-      rw [Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod]]
-    have h_zmod : ((j * b * a : ℕ) : ZMod p) = (j : ZMod p) := by
-      push_cast; rw [hb_zmod]
-      rw [show ((j : ZMod p) * (a : ZMod p)⁻¹ * (a : ZMod p)) =
-        (j : ZMod p) * ((a : ZMod p) * (a : ZMod p)⁻¹) from by ring, hab, mul_one]
-    rw [(ZMod.natCast_eq_natCast_iff _ _ _).mp h_zmod, Nat.mod_eq_of_lt hj]
-  · intros i _; dsimp only
+  simpa [Nat.mul_comm] using ha_coprime_p.sum_range_mul_mod f
 
 /-- **Voronoi sum identity mod p²** (helper): in `ℤ_[p]`, for `k ≥ 1`,
 `a` coprime to `p`,
@@ -109,89 +70,49 @@ lemma voronoi_sum_mod_p_sq
             ((∑ j ∈ Finset.range p, j ^ (k - 1) * (j * a / p) : ℕ) : ℤ_[p])) =
         (p : ℤ_[p]) ^ 2 * W := by
   have hp_prime : Nat.Prime p := hp.out
-  have h_div_mod : ∀ j : ℕ,
-      ((j * a : ℕ) : ℤ_[p]) = ((j * a / p : ℕ) : ℤ_[p]) * (p : ℤ_[p]) +
-        ((((j * a) % p : ℕ)) : ℤ_[p]) := fun j => by
-    rw [show ((j * a : ℕ) : ℤ_[p]) = (((j * a / p) * p + (j * a) % p : ℕ) : ℤ_[p]) from by
-      rw [← (Nat.div_add_mod' _ _).symm]]
-    push_cast; ring
-  choose wj hwj using (fun (j : ℕ) (_hj : j ∈ Finset.range p) =>
-    voronoi_sub_pow_linear_approx (R := ℤ_[p])
-      (p := (p : ℤ_[p])) (k := k) hk_pos ((j * a : ℕ) : ℤ_[p])
-      (((j * a / p : ℕ)) : ℤ_[p]))
-  have h_rj_eq : ∀ j : ℕ, (((((j * a) % p : ℕ)) : ℤ_[p])) =
-      ((j * a : ℕ) : ℤ_[p]) - (p : ℤ_[p]) * (((j * a / p : ℕ)) : ℤ_[p]) := fun j => by
-    linear_combination -h_div_mod j
-  have h_per_j : ∀ (j : ℕ) (hj : j ∈ Finset.range p),
-      (((((j * a) % p : ℕ)) : ℤ_[p])) ^ k =
-        ((j * a : ℕ) : ℤ_[p]) ^ k -
-          (k : ℤ_[p]) * ((j * a : ℕ) : ℤ_[p]) ^ (k - 1) * (p : ℤ_[p]) *
-            (((j * a / p : ℕ)) : ℤ_[p]) +
-        (p : ℤ_[p]) ^ 2 * wj j hj := fun j hj => by rw [h_rj_eq j]; exact hwj j hj
-  have h_perm : ((∑ j ∈ Finset.range p, ((j * a) % p) ^ k : ℕ) : ℤ_[p]) =
+  have hcop : Nat.Coprime a p :=
+    Nat.Coprime.symm ((hp_prime.coprime_iff_not_dvd).mpr ha_coprime)
+  have hχa : (1 : DirichletCharacter ℤ_[p] p) a = 1 :=
+    MulChar.one_apply (by rw [ZMod.isUnit_iff_coprime]; exact hcop)
+  have hsum1 :
+      (∑ t ∈ Finset.range p,
+        (1 : DirichletCharacter ℤ_[p] p) t * (t : ℤ_[p]) ^ k) =
       ((∑ j ∈ Finset.range p, j ^ k : ℕ) : ℤ_[p]) := by
-    congr 1; exact voronoi_permutation ha_coprime (fun n : ℕ => n ^ k)
-  set w : ℕ → ℤ_[p] := fun j => if h : j ∈ Finset.range p then wj j h else 0 with hw_def
-  have hw_eq : ∀ (j : ℕ) (hj : j ∈ Finset.range p), w j = wj j hj := fun j hj => by
-    change (if h : j ∈ Finset.range p then wj j h else 0) = wj j hj; simp [hj]
-  set W_sum : ℤ_[p] := ∑ j ∈ Finset.range p, w j with hW_sum
-  refine ⟨-W_sum, ?_⟩
-  have h_sum_binom : (((∑ j ∈ Finset.range p, ((j * a) % p) ^ k : ℕ)) : ℤ_[p]) =
-      ∑ j ∈ Finset.range p,
-        (((j * a : ℕ) : ℤ_[p]) ^ k -
-          (k : ℤ_[p]) * ((j * a : ℕ) : ℤ_[p]) ^ (k - 1) * (p : ℤ_[p]) *
-            (((j * a / p : ℕ)) : ℤ_[p]) +
-        (p : ℤ_[p]) ^ 2 * w j) := by
     rw [Nat.cast_sum]
-    refine Finset.sum_congr rfl fun j hj => ?_
-    rw [hw_eq j hj, Nat.cast_pow]
-    exact h_per_j j hj
-  have h_sum_ℤp : ((∑ j ∈ Finset.range p, j ^ k : ℕ) : ℤ_[p]) =
-      ∑ j ∈ Finset.range p,
-        (((j * a : ℕ) : ℤ_[p]) ^ k -
-          (k : ℤ_[p]) * ((j * a : ℕ) : ℤ_[p]) ^ (k - 1) * (p : ℤ_[p]) *
-            (((j * a / p : ℕ)) : ℤ_[p]) +
-        (p : ℤ_[p]) ^ 2 * w j) := by
-    rw [← h_perm, h_sum_binom]
-  have h_ja_pow : ∀ j : ℕ, ((j * a : ℕ) : ℤ_[p]) ^ k =
-      ((a : ℤ_[p])) ^ k * ((j : ℕ) : ℤ_[p]) ^ k := fun j => by push_cast; ring
-  have h_ja_pow_sub1 : ∀ j : ℕ, ((j * a : ℕ) : ℤ_[p]) ^ (k - 1) =
-      ((a : ℤ_[p])) ^ (k - 1) * ((j : ℕ) : ℤ_[p]) ^ (k - 1) := fun j => by push_cast; ring
-  have h_sum_rewrite :
-      ∑ j ∈ Finset.range p,
-        (((j * a : ℕ) : ℤ_[p]) ^ k -
-          (k : ℤ_[p]) * ((j * a : ℕ) : ℤ_[p]) ^ (k - 1) * (p : ℤ_[p]) *
-            (((j * a / p : ℕ)) : ℤ_[p]) +
-        (p : ℤ_[p]) ^ 2 * w j) =
-      ∑ j ∈ Finset.range p,
-        ((a : ℤ_[p]) ^ k * ((j : ℕ) : ℤ_[p]) ^ k -
-          (k : ℤ_[p]) * (a : ℤ_[p]) ^ (k - 1) * (p : ℤ_[p]) *
-            (((j : ℕ) : ℤ_[p]) ^ (k - 1) * (((j * a / p : ℕ)) : ℤ_[p])) +
-        (p : ℤ_[p]) ^ 2 * w j) := by
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [h_ja_pow j, h_ja_pow_sub1 j]; ring
-  rw [h_sum_rewrite] at h_sum_ℤp
-  have h_three :
-      ∑ j ∈ Finset.range p,
-        ((a : ℤ_[p]) ^ k * ((j : ℕ) : ℤ_[p]) ^ k -
-          (k : ℤ_[p]) * (a : ℤ_[p]) ^ (k - 1) * (p : ℤ_[p]) *
-            (((j : ℕ) : ℤ_[p]) ^ (k - 1) * (((j * a / p : ℕ)) : ℤ_[p])) +
-        (p : ℤ_[p]) ^ 2 * w j) =
-      (a : ℤ_[p]) ^ k * (∑ j ∈ Finset.range p, ((j : ℕ) : ℤ_[p]) ^ k) -
-      (k : ℤ_[p]) * (a : ℤ_[p]) ^ (k - 1) * (p : ℤ_[p]) *
-        (∑ j ∈ Finset.range p,
-          ((j : ℕ) : ℤ_[p]) ^ (k - 1) * ((j * a / p : ℕ) : ℤ_[p])) +
-      (p : ℤ_[p]) ^ 2 * W_sum := by
-    rw [Finset.sum_add_distrib, Finset.sum_sub_distrib,
-        ← Finset.mul_sum, ← Finset.mul_sum]
-    congr 1; rw [hW_sum, Finset.mul_sum]
-  have h_cast1 : (∑ j ∈ Finset.range p, ((j : ℕ) : ℤ_[p]) ^ k) =
-      ((∑ j ∈ Finset.range p, j ^ k : ℕ) : ℤ_[p]) := by push_cast; rfl
-  have h_cast2 : (∑ j ∈ Finset.range p,
-        ((j : ℕ) : ℤ_[p]) ^ (k - 1) * ((j * a / p : ℕ) : ℤ_[p])) =
-      ((∑ j ∈ Finset.range p, j ^ (k - 1) * (j * a / p) : ℕ) : ℤ_[p]) := by push_cast; rfl
-  rw [h_three, h_cast1, h_cast2] at h_sum_ℤp
-  linear_combination -h_sum_ℤp
+    refine Finset.sum_congr rfl fun t ht => ?_
+    rw [Finset.mem_range] at ht
+    by_cases ht0 : t = 0
+    · subst ht0; simp [MulChar.map_zero, zero_pow hk_pos.ne']
+    · have hunit : IsUnit ((t : ℕ) : ZMod p) := by
+        rw [ZMod.isUnit_iff_coprime]
+        exact Nat.Coprime.symm ((hp_prime.coprime_iff_not_dvd).mpr
+          (Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero ht0) ht))
+      rw [MulChar.one_apply hunit, one_mul, Nat.cast_pow]
+  have hsum2 :
+      (∑ t ∈ Finset.range p,
+        (1 : DirichletCharacter ℤ_[p] p) t * (t : ℤ_[p]) ^ (k - 1) * (a * t / p : ℕ)) =
+      ((∑ j ∈ Finset.range p, j ^ (k - 1) * (j * a / p) : ℕ) : ℤ_[p]) := by
+    rw [Nat.cast_sum]
+    refine Finset.sum_congr rfl fun t ht => ?_
+    rw [Finset.mem_range] at ht
+    by_cases ht0 : t = 0
+    · subst ht0; simp
+    · have hunit : IsUnit ((t : ℕ) : ZMod p) := by
+        rw [ZMod.isUnit_iff_coprime]
+        exact Nat.Coprime.symm ((hp_prime.coprime_iff_not_dvd).mpr
+          (Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero ht0) ht))
+      rw [MulChar.one_apply hunit, one_mul, Nat.cast_mul, Nat.cast_pow, Nat.mul_comm a t]
+  obtain ⟨W, hW⟩ :=
+    (1 : DirichletCharacter ℤ_[p] p).sq_dvd_mul_sum_pow_sub_floor_sum
+      (F := p) (c := a) dvd_rfl hcop (k - 1)
+  have hk_cast : ((k - 1 : ℕ) : ℤ_[p]) + 1 = (k : ℤ_[p]) := by
+    have h : k - 1 + 1 = k := Nat.sub_add_cancel (Nat.succ_le_of_lt hk_pos)
+    simpa only [Nat.cast_add, Nat.cast_one] using
+      congrArg (fun n : ℕ => (n : ℤ_[p])) h
+  rw [show k - 1 + 1 = k from Nat.sub_add_cancel (Nat.succ_le_of_lt hk_pos),
+    hχa, hsum1, hsum2, hk_cast] at hW
+  refine ⟨W, ?_⟩
+  simpa [mul_assoc] using hW
 
 /-- **Voronoi's congruence** (Cohen Prop 9.5.20, specialized to `n = p`).
 

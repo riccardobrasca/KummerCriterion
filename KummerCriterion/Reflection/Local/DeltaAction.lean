@@ -2,6 +2,7 @@ module
 
 public import Mathlib.RingTheory.AdicCompletion.Algebra
 public import KummerCriterion.UnitQuotient.DeltaAction
+public import TauCeti.RingTheory.AdicCompletion.AlgHom
 public import KummerCriterion.TotallyRealSubfield.ZetaPrime
 
 /-!
@@ -97,21 +98,8 @@ variable {R : Type*} [CommRing R] (I : Ideal R)
 
 theorem evalₐ_factor_pow_le {m n : ℕ} (hmn : m ≤ n) (x : AdicCompletion I R) :
     Ideal.Quotient.factor (Ideal.pow_le_pow_right hmn) (AdicCompletion.evalₐ I n x) =
-      AdicCompletion.evalₐ I m x := by
-  change
-    Ideal.Quotient.factor (Ideal.pow_le_pow_right hmn)
-        ((Ideal.quotientEquivAlgOfEq R (by ext y; simp))
-          (AdicCompletion.eval I R n x)) =
-      (Ideal.quotientEquivAlgOfEq R (by ext y; simp))
-        (AdicCompletion.eval I R m x)
-  have htrans :
-      AdicCompletion.transitionMap I R hmn ((AdicCompletion.eval I R n) x) =
-        ((AdicCompletion.eval I R m) x) :=
-    AdicCompletion.transitionMap_comp_eval_apply (I := I) (M := R) hmn x
-  rw [← htrans]
-  induction ((AdicCompletion.eval I R n) x) using Quotient.inductionOn with
-  | h r =>
-    rfl
+      AdicCompletion.evalₐ I m x :=
+  AdicCompletion.factor_evalₐ hmn x
 
 theorem ideal_pow_map_ringEquiv_eq_of_map_eq
     (e : R ≃+* R) (he : I.map (e : R →+* R) = I) (n : ℕ) :
@@ -124,122 +112,17 @@ theorem ideal_pow_le_comap_ringEquiv_of_map_eq
   rw [← Ideal.map_le_iff_le_comap]
   exact (ideal_pow_map_ringEquiv_eq_of_map_eq (I := I) e he n).le
 
-theorem ideal_map_ringEquiv_symm_eq_of_map_eq
-    (e : R ≃+* R) (he : I.map (e : R →+* R) = I) :
-    I.map (e.symm : R →+* R) = I := by
-  have h := congrArg (fun J : Ideal R => J.map (e.symm : R →+* R)) he
-  simpa using h.symm
-
-noncomputable def adicCompletionRingHomOfIdealMapEqFamily
-    (e : R ≃+* R) (he : I.map (e : R →+* R) = I) (n : ℕ) :
-    AdicCompletion I R →+* R ⧸ I ^ n :=
-  (Ideal.quotientMap (I ^ n) (e : R →+* R)
-    (ideal_pow_le_comap_ringEquiv_of_map_eq (I := I) e he n)).comp
-    (AdicCompletion.evalₐ I n).toRingHom
-
-theorem adicCompletionRingHomOfIdealMapEqFamily_compatible
-    (e : R ≃+* R) (he : I.map (e : R →+* R) = I)
-    {m n : ℕ} (hmn : m ≤ n) :
-    (Ideal.Quotient.factorPow I hmn).comp
-        (adicCompletionRingHomOfIdealMapEqFamily (I := I) e he n) =
-      adicCompletionRingHomOfIdealMapEqFamily (I := I) e he m := by
-  ext x
-  simp only [RingHom.coe_comp, Function.comp_apply]
-  change Ideal.Quotient.factor (Ideal.pow_le_pow_right hmn)
-        (Ideal.quotientMap (I ^ n) (e : R →+* R)
-          (ideal_pow_le_comap_ringEquiv_of_map_eq (I := I) e he n)
-          (AdicCompletion.evalₐ I n x)) =
-      Ideal.quotientMap (I ^ m) (e : R →+* R)
-        (ideal_pow_le_comap_ringEquiv_of_map_eq (I := I) e he m)
-        (AdicCompletion.evalₐ I m x)
-  rw [← evalₐ_factor_pow_le (I := I) hmn x]
-  induction AdicCompletion.evalₐ I n x using Quotient.inductionOn with
-  | h r =>
-    rfl
-
-/-- A ring automorphism preserving `I` lifts to an endomorphism of the
-`I`-adic completion. -/
-noncomputable def adicCompletionRingHomOfIdealMapEq
-    (e : R ≃+* R) (he : I.map (e : R →+* R) = I) :
-    AdicCompletion I R →+* AdicCompletion I R :=
-  AdicCompletion.liftRingHom I
-    (adicCompletionRingHomOfIdealMapEqFamily (I := I) e he)
-    (fun hmn => adicCompletionRingHomOfIdealMapEqFamily_compatible (I := I) e he hmn)
-
-@[simp]
-theorem evalₐ_adicCompletionRingHomOfIdealMapEq
-    (e : R ≃+* R) (he : I.map (e : R →+* R) = I)
-    (n : ℕ) (x : AdicCompletion I R) :
-    AdicCompletion.evalₐ I n (adicCompletionRingHomOfIdealMapEq (I := I) e he x) =
-      Ideal.quotientMap (I ^ n) (e : R →+* R)
-        (ideal_pow_le_comap_ringEquiv_of_map_eq (I := I) e he n)
-        (AdicCompletion.evalₐ I n x) :=
-  AdicCompletion.evalₐ_liftRingHom I
-    (adicCompletionRingHomOfIdealMapEqFamily (I := I) e he)
-    (fun hmn => adicCompletionRingHomOfIdealMapEqFamily_compatible (I := I) e he hmn)
-    n x
-
-theorem quotientMap_ringEquiv_symm_apply_quotientMap_ringEquiv
-    (e : R ≃+* R) (he : I.map (e : R →+* R) = I)
-    (n : ℕ) (x : R ⧸ I ^ n) :
-    Ideal.quotientMap (I ^ n) (e.symm : R →+* R)
-        (ideal_pow_le_comap_ringEquiv_of_map_eq (I := I) e.symm
-          (ideal_map_ringEquiv_symm_eq_of_map_eq (I := I) e he) n)
-        (Ideal.quotientMap (I ^ n) (e : R →+* R)
-          (ideal_pow_le_comap_ringEquiv_of_map_eq (I := I) e he n) x) =
-      x := by
-  induction x using Quotient.inductionOn with
-  | h r =>
-    change Ideal.Quotient.mk (I ^ n) (e.symm (e r)) =
-      Ideal.Quotient.mk (I ^ n) r
-    rw [RingEquiv.symm_apply_apply]
-
-theorem quotientMap_ringEquiv_apply_quotientMap_ringEquiv_symm
-    (e : R ≃+* R) (he : I.map (e : R →+* R) = I)
-    (n : ℕ) (x : R ⧸ I ^ n) :
-    Ideal.quotientMap (I ^ n) (e : R →+* R)
-        (ideal_pow_le_comap_ringEquiv_of_map_eq (I := I) e he n)
-        (Ideal.quotientMap (I ^ n) (e.symm : R →+* R)
-          (ideal_pow_le_comap_ringEquiv_of_map_eq (I := I) e.symm
-            (ideal_map_ringEquiv_symm_eq_of_map_eq (I := I) e he) n) x) =
-      x := by
-  induction x using Quotient.inductionOn with
-  | h r =>
-    change Ideal.Quotient.mk (I ^ n) (e (e.symm r)) =
-      Ideal.Quotient.mk (I ^ n) r
-    rw [RingEquiv.apply_symm_apply]
-
 /-- A ring automorphism preserving `I` lifts to an automorphism of the
 `I`-adic completion. -/
 noncomputable def adicCompletionRingEquivOfIdealMapEq
     (e : R ≃+* R) (he : I.map (e : R →+* R) = I) :
-    AdicCompletion I R ≃+* AdicCompletion I R where
-  __ := adicCompletionRingHomOfIdealMapEq (I := I) e he
-  invFun :=
-    adicCompletionRingHomOfIdealMapEq (I := I) e.symm
-      (ideal_map_ringEquiv_symm_eq_of_map_eq (I := I) e he)
-  left_inv x := by
-    apply AdicCompletion.ext_evalₐ
-    intro n
-    change AdicCompletion.evalₐ I n
-        (adicCompletionRingHomOfIdealMapEq (I := I) e.symm
-          (ideal_map_ringEquiv_symm_eq_of_map_eq (I := I) e he)
-          (adicCompletionRingHomOfIdealMapEq (I := I) e he x)) =
-      AdicCompletion.evalₐ I n x
-    rw [evalₐ_adicCompletionRingHomOfIdealMapEq,
-      evalₐ_adicCompletionRingHomOfIdealMapEq,
-      quotientMap_ringEquiv_symm_apply_quotientMap_ringEquiv (I := I) e he n]
-  right_inv x := by
-    apply AdicCompletion.ext_evalₐ
-    intro n
-    change AdicCompletion.evalₐ I n
-        (adicCompletionRingHomOfIdealMapEq (I := I) e he
-          (adicCompletionRingHomOfIdealMapEq (I := I) e.symm
-            (ideal_map_ringEquiv_symm_eq_of_map_eq (I := I) e he) x)) =
-      AdicCompletion.evalₐ I n x
-    rw [evalₐ_adicCompletionRingHomOfIdealMapEq,
-      evalₐ_adicCompletionRingHomOfIdealMapEq,
-      quotientMap_ringEquiv_apply_quotientMap_ringEquiv_symm (I := I) e he n]
+    AdicCompletion I R ≃+* AdicCompletion I R := by
+  let e' : R ≃ₐ[ℤ] R := e.toIntAlgEquiv
+  have he' : I.map (e' : R →+* R) = I := by
+    change I.map (e : R →+* R) = I
+    exact he
+  exact ((AdicCompletion.congrₐ (R := ℤ) e' he' :
+    AdicCompletion I R ≃ₐ[ℤ] AdicCompletion I R)).toRingEquiv
 
 @[simp]
 theorem evalₐ_adicCompletionRingEquivOfIdealMapEq
@@ -248,8 +131,28 @@ theorem evalₐ_adicCompletionRingEquivOfIdealMapEq
     AdicCompletion.evalₐ I n (adicCompletionRingEquivOfIdealMapEq (I := I) e he x) =
       Ideal.quotientMap (I ^ n) (e : R →+* R)
         (ideal_pow_le_comap_ringEquiv_of_map_eq (I := I) e he n)
-        (AdicCompletion.evalₐ I n x) :=
-  evalₐ_adicCompletionRingHomOfIdealMapEq (I := I) e he n x
+        (AdicCompletion.evalₐ I n x) := by
+  let e' : R ≃ₐ[ℤ] R := e.toIntAlgEquiv
+  have he' : I.map (e' : R →+* R) = I := by
+    change I.map (e : R →+* R) = I
+    exact he
+  have h := AdicCompletion.evalₐ_congrₐ (R := ℤ) e' he' n x
+  have hfun : (e' : R →+* R) = (e : R →+* R) := by
+    ext y
+    rfl
+  unfold adicCompletionRingEquivOfIdealMapEq
+  dsimp only
+  change AdicCompletion.evalₐ I n (AdicCompletion.congrₐ (R := ℤ) e' he' x) =
+    Ideal.quotientMap (I ^ n) (e : R →+* R)
+      (ideal_pow_le_comap_ringEquiv_of_map_eq (I := I) e he n)
+      (AdicCompletion.evalₐ I n x)
+  rw [h]
+  induction (AdicCompletion.evalₐ I n x) using Quotient.inductionOn with
+  | h r =>
+    change Ideal.Quotient.mk (I ^ n) ((e' : R →+* R) r) =
+      Ideal.Quotient.mk (I ^ n) ((e : R →+* R) r)
+    exact congrArg (Ideal.Quotient.mk (I ^ n))
+      (congrArg (fun f : R →+* R => f r) hfun)
 
 end CompletionLift
 
